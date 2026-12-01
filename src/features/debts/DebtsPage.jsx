@@ -6,7 +6,7 @@
 // settled, and settled people stay in their own list for the record.
 import BigAmount from '../../components/BigAmount';
 import { useMemo, useState } from 'react';
-import { Plus, Search, ChevronRight, ChevronDown, ArrowLeft, Pencil, Trash2, Check, X, ArrowLeftRight } from 'lucide-react';
+import { Plus, Search, ChevronRight, ChevronDown, ArrowLeft, Pencil, Trash2, Check, X, ArrowLeftRight, Vault } from 'lucide-react';
 import { PageHeader, HeaderAction, SectionHeading, EmptyState, PrimaryPill } from '../../components/Page';
 import ConfirmDeleteModal from '../../components/ConfirmDeleteModal';
 import { useShell } from '../../app/shellContext';
@@ -98,6 +98,12 @@ export default function DebtsPage({
             )}
           </>
         )}
+        {/* Not a debt: a friend's savings you keep for them (not to spend) */}
+        <button type="button" id="debts-held-link" onClick={() => shell?.goTo('held')}
+          style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '18px 4px 0', padding: 0, border: 'none', background: 'none', color: 'var(--text-muted)', fontSize: 11.5, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left', lineHeight: 1.5 }}>
+          <Vault size={13} style={{ color: 'var(--borrowed)', flexShrink: 0 }} />
+          <span>{tr('Keeping a friend’s money for them — not to spend?')} <strong style={{ color: 'var(--accent)' }}>{tr('Kept with me')} →</strong></span>
+        </button>
       </div>
     </div>
   );

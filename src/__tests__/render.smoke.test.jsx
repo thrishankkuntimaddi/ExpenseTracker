@@ -605,6 +605,78 @@ describe('accounts', async () => {
   });
 });
 
+describe('kept with me (a friend\'s money you hold)', async () => {
+  const { default: HeldPage, KeepModal, HeldMoveModal, GiveBackModal } = await import('../features/held/HeldPage');
+  const { default: AccountsPage } = await import('../features/accounts/AccountsPage');
+  const { default: MoveMoneyModal } = await import('../features/accounts/MoveMoneyModal');
+  const { accountBalances, heldResolver } = await import('../utils/accounts');
+  const { holdingState } = await import('../utils/held');
+  const accts = {
+    ...settings,
+    accounts: [
+      { id: 'sbi', name: 'SBI', kind: 'bank', color: 1, opening: 8000, openingDate: '2026-01-01' },
+      { id: 'cash', name: 'Cash', kind: 'cash', color: 3, opening: 500, openingDate: '2026-01-01' },
+    ],
+    accountsLegacy: 'sbi',
+  };
+  const held = [
+    { id: 'h1', person: 'Muzamil', note: 'His savings', createdAt: 1, moves: [
+      { id: 'a', kind: 'in', amount: 5000, date: iso(6), at: 1, accountId: 'sbi' },
+    ] },
+    { id: 'h2', person: 'Kiran', createdAt: 1, moves: [
+      { id: 'b', kind: 'in', amount: 3000, date: iso(9), at: 1, accountId: 'sbi' },
+      { id: 'c', kind: 'out', amount: 3000, date: iso(2), at: 2, accountId: 'sbi', via: 'person', viaName: 'Preetham', reached: false },
+    ] },
+    { id: 'h3', person: 'Old friend', createdAt: 1, moves: [
+      { id: 'd', kind: 'in', amount: 900, date: iso(20), at: 1, accountId: 'cash' },
+      { id: 'e', kind: 'out', amount: 900, date: iso(15), at: 2, accountId: 'cash' },
+    ] },
+  ];
+  const s = { ...accts, held };
+  const shell = { goTo: noop, settings: s, toast: noop, month: month(iso(0)) };
+  const wrap = (el) => render(<ShellContext.Provider value={shell}>{el}</ShellContext.Provider>);
+
+  it('the page: what is not yours, where it is, on the way via someone', () => {
+    const html = wrap(<HeldPage {...common} settings={s} />);
+    for (const x of ['Kept with me', 'Not yours — kept for others', 'Muzamil', 'His savings', 'id="held-back-h1"', 'id="held-move-h1"',
+      'Preetham', 'on the way to', 'id="held-reached-c"', 'Given back', 'id="held-show-closed"']) expect(html).toContain(x);
+    expect(html).not.toContain('id="held-back-h2"');   // nothing of Kiran's left with you — only on the way
+    expect(html).not.toContain('Old friend');           // closed: behind "Show"
+  });
+  it('empty: explains it and offers to start', () => {
+    const html = wrap(<HeldPage {...common} settings={accts} />);
+    expect(html).toContain('id="held-empty-add"');
+  });
+  it('keep, move and give back forms', () => {
+    const st = holdingState(held[0], heldResolver(s));
+    expect(wrap(<KeepModal settings={s} names={['Muzamil']} onSave={noop} onClose={noop} />)).toContain('Came into');
+    const mv = wrap(<HeldMoveModal settings={s} h={held[0]} s={st} onSave={noop} onClose={noop} />);
+    expect(mv).toContain('Muzamil’s money here');
+    const back = wrap(<GiveBackModal settings={s} h={held[0]} s={st} names={['Preetham']} onSave={noop} onClose={noop} />);
+    for (const x of ['Give back to Muzamil', 'Straight to', 'Via someone', 'id="held-back-from"']) expect(back).toContain(x);
+  });
+  it('Accounts: the bank shows it all, and says what is whose', () => {
+    const html = wrap(<AccountsPage {...common} settings={s} onAddTransaction={noop} />);
+    expect(html).toContain('id="accounts-held"');
+    expect(html).toContain('Muzamil’s');
+    // Kept money never opens a gap between Home and the accounts: the same note with or without it
+    const gapOf = (h) => h.match(/id="accounts-gap"[\s\S]*?apart/)?.[0].replace(/\s*\(without what you keep for others\)/, '') ?? null;
+    expect(gapOf(html)).toBe(gapOf(wrap(<AccountsPage {...common} settings={accts} onAddTransaction={noop} />)));
+  });
+  it('Move money asks whose money it is', () => {
+    const b = accountBalances(transactions, income, s);
+    const html = wrap(<MoveMoneyModal settings={s} balances={b} from="sbi" to="cash" onAdd={noop} onMoveHeld={noop} onClose={noop} />);
+    expect(html).toContain('id="move-whose-mine"');
+    expect(html).toContain('id="move-whose-h1"');
+  });
+  it('Home and Savings point to it', () => {
+    const home = wrap(<TodayTab {...common} settings={s} onAdd={noop} onAddIncome={noop} />);
+    expect(home).toContain('id="home-held"');
+    expect(wrap(<SavingsPage {...common} settings={s} />)).toContain('id="savings-held"');
+    expect(wrap(<DebtsPage {...common} />)).toContain('id="debts-held-link"');
+  });
+});
+
 describe('Admin sees → Insights', () => {
   it('renders adoption, versions and data health from activity', async () => {
     const users = [

@@ -5,7 +5,7 @@
 // ATM withdrawals and card bills. Before set-up the two starter accounts
 // (Bank · UPI and Cash) show, and saving any account writes them for real.
 import { useMemo, useState } from 'react';
-import { Plus, ArrowLeftRight, Landmark, Star, Pencil, ChevronRight, X } from 'lucide-react';
+import { Plus, ArrowLeftRight, Landmark, Star, Pencil, ChevronRight, X, Vault } from 'lucide-react';
 import { PageHeader, HeaderAction, SummaryCard, SectionHeading, PrimaryPill } from '../../components/Page';
 import { useShell } from '../../app/shellContext';
 import {
@@ -19,6 +19,7 @@ import { toKey } from '../../utils/recurring';
 import { entryKind, ENTRY_KINDS } from '../../utils/entryKinds';
 import AccountModal from './AccountModal';
 import MoveMoneyModal from './MoveMoneyModal';
+import { heldList, addMove } from '../../utils/held';
 import Portal from '../../components/Portal';
 import { useEscape } from '../../hooks/useEscape';
 import { t as tr } from '../../i18n';
@@ -41,7 +42,8 @@ export default function AccountsPage({ transactions = [], income = [], settings,
   const gap = useMemo(() => {
     if (!b.setUp) return 0;
     const home = homeBalance(transactions, income, settings, todayKey);
-    return Math.round((home - b.total) * 100) / 100;
+    // Money kept for others is in the accounts but never in Home's balance
+    return Math.round((home - (b.total - b.held)) * 100) / 100;
   }, [b, transactions, income, settings, todayKey]);
   const [gapHidden, setGapHidden] = useState(() => { try { return localStorage.getItem('et_acct_gap_hidden'); } catch { return null; } });
   const showGap = b.setUp && Math.abs(gap) >= 0.01 && gapHidden !== String(gap);
@@ -114,12 +116,20 @@ export default function AccountsPage({ transactions = [], income = [], settings,
               <span key={a.id} style={{ flex: a.balance, background: colorOf(a, dark) }} />
             ))}
           </div>
+          {b.held > 0 && (
+            <button type="button" id="accounts-held" onClick={() => shell?.goTo('held')}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', marginTop: 10, padding: '8px 10px', border: 'none', borderRadius: 10, background: 'var(--borrowed-bg)', color: 'var(--text)', fontFamily: 'inherit', fontSize: 12.5, cursor: 'pointer', textAlign: 'left' }}>
+              <Vault size={14} style={{ color: 'var(--borrowed)', flexShrink: 0 }} />
+              <span style={{ flex: 1, minWidth: 0 }}><strong>{formatAmount(b.held)}</strong> {tr('of this isn’t yours — kept for others')} · {tr('yours')} <strong>{formatAmount(b.total - b.held)}</strong></span>
+              <ChevronRight size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+            </button>
+          )}
         </SummaryCard>
 
         {showGap && (
           <div id="accounts-gap" className="card" style={{ padding: '12px 14px', display: 'grid', gap: 8 }}>
             <div style={{ fontSize: 13, fontWeight: 750, color: 'var(--text)' }}>
-              {tr('Home says')} {formatAmount(b.total + gap)} · {tr('your accounts add up to')} {formatAmount(b.total)}
+              {tr('Home says')} {formatAmount(b.total - b.held + gap)} · {tr('your accounts add up to')} {formatAmount(b.total - b.held)}{b.held > 0 ? ` ${tr('(without what you keep for others)')}` : ''}
             </div>
             <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               {formatAmount(Math.abs(gap))} {tr('apart — usually an entry dated before you set an account up (a billing closed later, a back-dated expense). From now on those count by themselves.')}
@@ -162,6 +172,7 @@ export default function AccountsPage({ transactions = [], income = [], settings,
 
         <p style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.55, margin: '14px 6px 0' }}>
           {tr('Every entry picks an account — Paid from / Received in. Moving money between your accounts (an ATM withdrawal, SBI → HDFC, paying the card bill) isn’t spending or income, so budgets and stats don’t count it. Entries from before you set up accounts stay on')} <strong>{accountLabel(b.accounts.find((a) => a.id === legacyAccountId(settings)))}</strong>{tr(' — change any of them by editing it.')}
+          {' '}{tr('Holding a friend’s money?')} <button type="button" id="accounts-held-link" onClick={() => shell?.goTo('held')} style={{ border: 'none', background: 'none', padding: 0, color: 'var(--accent)', fontWeight: 700, fontSize: 11, fontFamily: 'inherit', cursor: 'pointer' }}>{tr('Kept with me')} →</button>
         </p>
       </div>
 
@@ -187,6 +198,7 @@ export default function AccountsPage({ transactions = [], income = [], settings,
       {moving && (
         <MoveMoneyModal settings={settings} balances={b} from={moving.from} to={moving.to}
           onAdd={(entry, toast) => { onAddTransaction(entry); shell?.toast?.({ text: toast, sign: 'check' }); }}
+          onMoveHeld={(holdingId, move, toast) => { onPatchSettings((cur) => ({ held: addMove(heldList(cur), holdingId, move) })); shell?.toast?.({ text: toast, sign: 'check' }); }}
           onClose={() => setMoving(null)} />
       )}
     </div>
@@ -212,6 +224,7 @@ function AccountRow({ a, dark, isDefault, onOpen }) {
         <span className="acct-sub">
           {a.tag && <span className="acct-tag">{tr(a.tag)}</span>}
           {sub}
+          {a.held > 0 && <span className="acct-held" style={{ marginLeft: sub || a.tag ? 6 : 0, color: 'var(--borrowed)', fontWeight: 650 }}>{formatAmount(a.held)} {a.heldBy.length === 1 ? `${a.heldBy[0].person}${tr('’s')}` : tr('not yours')}</span>}
         </span>
       </span>
       <span style={{ textAlign: 'right', flexShrink: 0 }}>
@@ -248,6 +261,13 @@ function AccountSheet({ a, dark, isDefault, entries, onClose, onEdit, onMove, on
           <div style={{ margin: '14px 2px 4px' }}>
             <div className="tl-title">{card ? tr('Due now') : tr('Balance now')}</div>
             <div id="acct-sheet-balance" style={{ fontSize: 30, fontWeight: 800, color: (card ? -a.balance > 0 : a.balance < 0) ? 'var(--expense)' : 'var(--text)', letterSpacing: '-0.02em' }}>{formatAmount(card ? Math.max(0, -a.balance) : a.balance)}</div>
+            {a.held > 0 && (
+              <div id="acct-sheet-held" style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '2px 0 4px', lineHeight: 1.5 }}>
+                {a.heldBy.map((x) => <span key={x.holdingId} style={{ marginRight: 8 }}><Vault size={11} style={{ color: 'var(--borrowed)', verticalAlign: -1 }} /> {x.person}{tr('’s')} <strong>{formatAmount(x.amount)}</strong></span>)}
+                · {tr('yours')} <strong style={{ color: a.balance - a.held < 0 ? 'var(--expense)' : 'var(--text)' }}>{formatAmount(a.balance - a.held)}</strong>
+                {a.balance - a.held < 0 && <span style={{ display: 'block', color: 'var(--expense)' }}>{tr('You’ve used')} {formatAmount(a.held - a.balance)} {tr('of money that isn’t yours')}</span>}
+              </div>
+            )}
             {(a.monthIn > 0 || a.monthOut > 0) && <div id="acct-sheet-month" style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '2px 0' }}>{tr('This month')}: <strong style={{ color: 'var(--income)' }}>+{formatAmount(a.monthIn)}</strong> · <strong>−{formatAmount(a.monthOut)}</strong></div>}
             {a.openingDate && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{tr('Balance set on')} {new Date(`${a.openingDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {tr('entries since then move it')}</div>}
           </div>
@@ -270,7 +290,7 @@ function AccountSheet({ a, dark, isDefault, entries, onClose, onEdit, onMove, on
                   <div key={`${source}-${entry.id}`} className="acct-entry">
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: 13, fontWeight: 650, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{entry.name}</span>
-                      <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{new Date(`${localDateKey(entry.date)}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {tr(kind === 'withdrawal' ? 'Moved' : ENTRY_KINDS[kind]?.label ?? '')}</span>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{new Date(`${localDateKey(entry.date)}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {source === 'held' ? tr('Not yours') : tr(kind === 'withdrawal' ? 'Moved' : ENTRY_KINDS[kind]?.label ?? '')}</span>
                     </span>
                     <span style={{ fontSize: 13.5, fontWeight: 750, fontVariantNumeric: 'tabular-nums', color: p > 0 ? 'var(--income)' : 'var(--text)' }}>{p > 0 ? '+' : '−'}{formatAmount(Math.abs(p))}</span>
                   </div>

@@ -28,6 +28,11 @@
 // before openingDate are worked out backwards, so the history line still
 // reaches back to the first entry.
 //
+// Money kept for someone else (utils/held.js, settings.held) moves the
+// balances like any entry — the bank shows what the bank app says — and
+// each account also says how much of it isn't yours (`held`). Home's
+// balance never includes it.
+//
 // Before someone sets up accounts (no settings.accounts) the app shows two:
 // MAIN ("Bank · UPI") and CASH, with today's Home balance split between them
 // exactly as before (cash in hand = withdrawn − spent in cash). Nothing is
@@ -37,6 +42,7 @@ import { cashSummary } from './cash';
 import { computeStats } from './finance';
 import { computeCarryForward } from './carryForward';
 import { toKey, fromKey } from './recurring';
+import { heldEffects, heldByAccount } from './held';
 
 export const MAIN = 'main';
 export const CASH = 'cash';
@@ -98,6 +104,13 @@ export function defaultAccountId(settings) {
   const d = settings?.defaultAccount;
   if (d && open.some((a) => a.id === d)) return d;
   return open.find((a) => a.kind === 'bank')?.id ?? open[0]?.id ?? MAIN;
+}
+
+/** Maps an account id on held money to one that exists (else where old entries go). */
+export function heldResolver(settings, ids = null) {
+  const known = ids ?? new Set(listAccounts(settings).map((a) => a.id));
+  const legacy = legacyAccountId(settings);
+  return (id) => (id && known.has(id) ? id : legacy);
 }
 
 /** The account an entry is on. `source` 'transaction' | 'income'. */
@@ -210,6 +223,14 @@ function dailyByAccount(transactions, income, settings, anchors = null) {
   });
   run(transactions, 'transaction');
   run(income, 'income');
+  // Money kept for others: real money in and out of the accounts
+  heldEffects(settings, heldResolver(settings, ids)).forEach(({ id, date, p, at }) => {
+    const key = localDateKey(date);
+    if (!key) return;
+    bump(id, key, p);
+    const a = anchors?.[id];
+    if (a?.openingDate && key < a.openingDate && at > anchorMoment(a)) late.set(id, (late.get(id) ?? 0) + p);
+  });
   out.late = late;
   return out;
 }
@@ -234,11 +255,16 @@ export function homeBalance(transactions, income, settings, todayKey) {
 export function starterAnchors(transactions = [], income = [], settings = {}, todayKey = toKey(new Date())) {
   const inHand = cashSummary(transactions).inHand;
   const total = homeBalance(transactions, income, settings, todayKey);
-  const daily = dailyByAccount(transactions, income, { ...settings, accounts: undefined });
+  const starter = { ...settings, accounts: undefined };
+  const daily = dailyByAccount(transactions, income, starter);
   const today = (id) => daily.get(id)?.get(todayKey) ?? 0;
+  // Home's balance never holds other people's money; the accounts do
+  const held = new Map();
+  heldEffects(starter, heldResolver(starter)).forEach(({ id, p }) => held.set(id, (held.get(id) ?? 0) + p));
+  const kept = (id) => held.get(id) ?? 0;
   return {
-    [MAIN]: { opening: r2(paise(total - inHand) - today(MAIN)), openingDate: todayKey },
-    [CASH]: { opening: r2(paise(inHand) - today(CASH)), openingDate: todayKey },
+    [MAIN]: { opening: r2(paise(total - inHand) + kept(MAIN) - today(MAIN)), openingDate: todayKey },
+    [CASH]: { opening: r2(paise(inHand) + kept(CASH) - today(CASH)), openingDate: todayKey },
   };
 }
 
@@ -259,13 +285,15 @@ export function materialise(transactions, income, settings, todayKey = toKey(new
 
 /**
  * Every account with its balance today and this month's in / out.
- * @returns {{ accounts: Array<acc & { balance, monthIn, monthOut, count }>, total, banks, cash, cardsDue, setUp }}
+ * `held` (per account and in all): what of it is other people's money you keep.
+ * @returns {{ accounts: Array<acc & { balance, held, heldBy, monthIn, monthOut, count }>, total, held, banks, cash, cardsDue, setUp }}
  */
 export function accountBalances(transactions = [], income = [], settings = {}, todayKey = toKey(new Date())) {
   const setUp = accountsSetUp(settings);
   const anchors = setUp ? null : starterAnchors(transactions, income, settings, todayKey);
   const daily = dailyByAccount(transactions, income, settings, setUp ? Object.fromEntries(settings.accounts.map((a) => [a.id, a])) : null);
   const month = todayKey.slice(0, 7);
+  const where = heldByAccount(settings, heldResolver(settings));
   const accounts = listAccounts(settings).map((acc) => {
     const a = anchors?.[acc.id] ?? acc;
     const from = a.openingDate ?? '0000-00-00';
@@ -275,13 +303,16 @@ export function accountBalances(transactions = [], income = [], settings = {}, t
       if (key >= from && key <= todayKey) p += v;
       if (key.slice(0, 7) === month) { if (v > 0) mIn += v; else mOut -= v; }
     });
-    return { ...acc, opening: r2(paise(a.opening)), openingDate: a.openingDate ?? null, balance: r2(p), late: r2(daily.late.get(acc.id) ?? 0), monthIn: r2(mIn), monthOut: r2(mOut), days: count };
+    const heldBy = where.get(acc.id) ?? [];
+    const held = r2(heldBy.reduce((s, x) => s + paise(x.amount), 0));
+    return { ...acc, opening: r2(paise(a.opening)), openingDate: a.openingDate ?? null, balance: r2(p), held, heldBy, late: r2(daily.late.get(acc.id) ?? 0), monthIn: r2(mIn), monthOut: r2(mOut), days: count };
   });
-  const open = accounts.filter((a) => !a.archived || Math.abs(a.balance) >= 0.005);
+  const open = accounts.filter((a) => !a.archived || Math.abs(a.balance) >= 0.005 || a.held > 0);
   const sum = (f) => r2(open.filter(f).reduce((s, a) => s + paise(a.balance), 0));
   return {
     accounts, setUp,
     total: sum(() => true),
+    held: r2(open.reduce((s, a) => s + paise(a.held), 0)),
     banks: sum((a) => a.kind === 'bank'),
     cash: sum((a) => a.kind === 'cash'),
     cardsDue: r2(-open.filter((a) => a.kind === 'card').reduce((s, a) => s + paise(a.balance), 0)),
@@ -362,6 +393,14 @@ export function accountEntries(accountId, transactions = [], income = [], settin
   });
   run(transactions, 'transaction');
   run(income, 'income');
+  // Money kept for others shows on the account too, marked as theirs
+  heldEffects(settings, heldResolver(settings, ids)).forEach(({ id, p, holding, move }) => {
+    if (id !== accountId) return;
+    const name = move.kind === 'in' ? `${holding.person}'s money — kept`
+      : move.kind === 'move' ? `${holding.person}'s money — moved`
+      : move.via === 'person' ? `${holding.person}'s money — via ${move.viaName}` : `${holding.person}'s money — given back`;
+    out.push({ entry: { id: `${move.id}${p > 0 ? '+' : '-'}`, name, amount: Math.abs(p) / 100, date: move.date, note: move.note, heldId: holding.id }, source: 'held', p: p / 100 });
+  });
   return out.sort((a, b) => new Date(b.entry.date) - new Date(a.entry.date));
 }
 

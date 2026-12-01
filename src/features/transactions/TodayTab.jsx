@@ -4,12 +4,13 @@ import LiquidGauge from '../../motion/LiquidGauge';
 import Sign from '../../motion/Sign';
 import { useTilt } from '../../motion/useTilt';
 import { useEffect, useMemo, useRef, useState, Fragment } from 'react';
-import { Coins, Users, Zap, ArrowUpRight, Banknote, Flame } from 'lucide-react';
+import { Coins, Users, Zap, ArrowUpRight, Banknote, Flame, Vault } from 'lucide-react';
 import { generateId } from '../../utils/storage';
 import { formatAmount, todayInputValue, dateInputToISO, isoToMonth, localMonthKey } from '../../utils/dateHelpers';
 import { TRANSACTION_TYPES as TYPES, getDirectionMeta, getSavingsType } from '../../utils/typeConfig';
 import { cashSummary } from '../../utils/cash';
-import { accountBalances, accountLabel, colorOf } from '../../utils/accounts';
+import { accountBalances, accountLabel, colorOf, heldResolver } from '../../utils/accounts';
+import { heldTotals } from '../../utils/held';
 import { KIND_ICON } from '../../components/accountChoice';
 import { useStats } from '../../hooks/useStats';
 import { inferCategory, categoryOf, categoryMeta, EMPTY_RULES } from '../../utils/categories';
@@ -132,6 +133,8 @@ export default function TodayTab(props) {
   const cash = cashSummary(transactions, monthKey);
   const acctB = accountBalances(transactions, income, settings, todayKey);
   const acctShown = acctB.accounts.filter((a) => !a.archived);
+  // Friends' money you're keeping: in the accounts above, never in Home's balance
+  const held = heldTotals(settings, heldResolver(settings));
   const dark = theme === 'monoflow';
   const savedThisMonth = monthTxns.filter((t) => t.type === 'savings').reduce((s, t) => s + (Number(t.amount) || 0), 0);
   const resp = respSummary(settings?.responsibilities ?? [], transactions, todayKey);
@@ -155,6 +158,7 @@ export default function TodayTab(props) {
     trips: t('Split shared costs'),
     external: t('Spent for others'),
     planner: t('Retirement, FIRE, loans, tax'),
+    held: held.people ? `${rupees(held.owed)} ${t('not yours')} · ${held.people} ${held.people === 1 ? t('person') : t('people')}` : t('Friends’ money you hold'),
     accounts: acctB.setUp ? `${rupees(acctB.total)} · ${acctShown.length} ${t('accounts')}` : t('Banks, cash, cards'),
   };
   const explorePages = EXPLORE_ORDER.filter((k) => !ui.tabs.includes(k));
@@ -216,7 +220,7 @@ export default function TodayTab(props) {
           {tr("Balance at today’s rates:")} {stats.balanceParts.map((p) => formatAmount(p.amount, p.currency)).join(' + ').replace(/\+ -/g, '− ').replace(/\+ −/g, '− ')}
         </div>
       )}
-      {isNow && (acctB.setUp || cash.used) && (
+      {isNow && (acctB.setUp || cash.used || held.withMe > 0) && (
         <div id="home-accounts" className="home-accounts" data-no-swipe aria-label={tr("Accounts")}>
           {acctShown.map((a) => {
             const Icon = KIND_ICON[a.kind];
@@ -231,6 +235,14 @@ export default function TodayTab(props) {
               </button>
             );
           })}
+          {held.withMe > 0 && (
+            <button type="button" id="home-held" className="home-acct" title={tr("Friends’ money in the accounts above — not in your balance")}
+              onClick={(e) => { e.stopPropagation(); shell?.goTo('held'); }}>
+              <Vault size={12} />
+              <span>{tr("Not yours")}</span>
+              <strong>{formatAmount(held.withMe)}</strong>
+            </button>
+          )}
         </div>
       )}
     </div>

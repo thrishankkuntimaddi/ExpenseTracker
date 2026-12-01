@@ -59,6 +59,7 @@ const ResponsibilitiesPage = lazyPage(() => import('../features/responsibilities
 const PlannerPage      = lazyPage(() => import('../features/planner/PlannerPage'));
 const AccountsPage     = lazyPage(() => import('../features/accounts/AccountsPage'));
 const GoalsPage        = lazyPage(() => import('../features/goals/GoalsPage'));
+const HeldPage         = lazyPage(() => import('../features/held/HeldPage'));
 import UpdateBanner from '../components/UpdateBanner';
 import { ShellContext } from './shellContext';
 import { markAppReady } from './ready';
@@ -332,7 +333,7 @@ function AuthenticatedApp({ user, signOut, deleteAccount, reauthenticate, finish
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [uid, devices.thisId]);
   useEffect(() => {
-    onReminderTap((route) => { if (['today', 'plan', 'bills', 'budget', 'stats', 'history', 'savings', 'responsibilities', 'people', 'planner', 'accounts', 'goals'].includes(route)) goTo(route === 'plan' ? 'bills' : route); });
+    onReminderTap((route) => { if (['today', 'plan', 'bills', 'budget', 'stats', 'history', 'savings', 'responsibilities', 'people', 'planner', 'accounts', 'goals', 'held'].includes(route)) goTo(route === 'plan' ? 'bills' : route); });
   }, [goTo]);
   useEffect(() => {
     if (!loaded) return undefined;
@@ -487,6 +488,7 @@ function AuthenticatedApp({ user, signOut, deleteAccount, reauthenticate, finish
     {activeTab === 'savings' && <SavingsPage {...commonProps} />}
     {activeTab === 'accounts' && <AccountsPage {...commonProps} onAddTransaction={addTransaction} />}
     {activeTab === 'goals' && <GoalsPage {...commonProps} onAddTransaction={addTransaction} />}
+    {activeTab === 'held' && <HeldPage {...commonProps} />}
     {activeTab === 'stats' && <StatsTab {...commonProps} />}
     {activeTab === 'responsibilities' && <ResponsibilitiesPage {...commonProps} onAddTransaction={addTransaction} onDeleteTransaction={deleteTransaction} />}
     {activeTab === 'planner' && <PlannerPage {...commonProps} />}

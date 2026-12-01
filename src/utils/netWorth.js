@@ -39,7 +39,10 @@ export function netWorth({ transactions = [], income = [], settings = {}, todayK
   const manual = Array.isArray(settings?.netWorth?.items) ? settings.netWorth.items.filter((i) => i && Number(i.value) > 0) : [];
 
   // Set up accounts: each bank and your cash as an asset, each card's due as a liability
-  const accts = accountsSetUp(settings) ? accountBalances(transactions, income, settings, todayKey ?? undefined).accounts.filter((a) => Math.abs(a.balance) >= 0.005) : null;
+  const ab = accountsSetUp(settings) ? accountBalances(transactions, income, settings, todayKey ?? undefined) : null;
+  const accts = ab ? ab.accounts.filter((a) => Math.abs(a.balance) >= 0.005) : null;
+  // Money kept for others sits in those accounts but isn't yours (Home's balance already leaves it out)
+  const heldHere = ab?.held ?? 0;
   const acctHint = (a) => [a.tag, a.last4 ? `••${a.last4}` : ''].filter(Boolean).join(' · ') || 'From Accounts';
   const moneyRows = accts
     ? accts.filter((a) => a.balance > 0).map((a) => ({ key: `acct-${a.id}`, label: accountLabel(a), value: a.balance, auto: true, hint: acctHint(a), link: 'accounts' }))
@@ -56,6 +59,7 @@ export function netWorth({ transactions = [], income = [], settings = {}, todayK
   ];
   const liabilities = [
     ...owedRows,
+    ...(heldHere > 0 ? [{ key: 'held', label: 'Kept for others', value: heldHere, auto: true, hint: 'Friends’ money sitting in your accounts — see Kept with me', link: 'held' }] : []),
     ...(debts.youOwe > 0 ? [{ key: 'owe', label: 'You owe people', value: debts.youOwe, auto: true, hint: 'Borrowed and not yet paid back — see Debts', link: 'people' }] : []),
     ...(resp.remaining > 0 ? [{ key: 'resp', label: 'Responsibilities left', value: resp.remaining, auto: true, hint: 'What is still to clear in Responsibilities', link: 'responsibilities' }] : []),
     ...manual.filter((i) => i.kind === 'liability').map((i) => ({ key: i.id, label: i.name, value: Number(i.value), id: i.id })),

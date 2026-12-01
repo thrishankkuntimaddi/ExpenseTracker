@@ -3,7 +3,7 @@
 // rate), all-time by kind (SIP, mutual fund, trading, cash …), six months,
 // and that month's entries. Goals have their own page (4.6.0) — a link here.
 import { useMemo } from 'react';
-import { Plus, PiggyBank, Flag, ChevronRight } from 'lucide-react';
+import { Plus, PiggyBank, Flag, ChevronRight, Vault } from 'lucide-react';
 import { PageHeader, HeaderAction, SectionHeading, EmptyState, PrimaryPill, SummaryCard } from '../../components/Page';
 import Sign from '../../motion/Sign';
 
@@ -11,6 +11,8 @@ const PiggySign = (props) => <Sign kind="piggy" {...props} />;
 import { SAVINGS_TYPES, getSavingsType } from '../../utils/typeConfig';
 import { formatAmount, localMonthKey } from '../../utils/dateHelpers';
 import { isGoalOpen } from '../../utils/goals';
+import { heldTotals } from '../../utils/held';
+import { heldResolver } from '../../utils/accounts';
 import NetWorthCard from './NetWorthCard';
 import { useShell } from '../../app/shellContext';
 import { useViewMonth, monthName } from '../../app/month';
@@ -22,6 +24,8 @@ const sum = (list) => list.reduce((s, t) => s + (Number(t.amount) || 0), 0);
 export default function SavingsPage({ transactions = [], income = [], settings, onPatchSettings, selectedPeriod }) {
   const shell = useShell();
   const goals = settings?.goals ?? [];
+  // Friends' savings you keep for them: not yours, never in these totals
+  const held = heldTotals(settings, heldResolver(settings));
   const { month: monthKey } = useViewMonth(selectedPeriod);
 
   const savings = useMemo(() => transactions.filter((t) => t.type === 'savings').sort((a, b) => new Date(b.date) - new Date(a.date)), [transactions]);
@@ -118,6 +122,18 @@ export default function SavingsPage({ transactions = [], income = [], settings, 
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: 'block', fontSize: 13.5, fontWeight: 750, color: 'var(--text)' }}>{tr('Goals')}{goals.filter(isGoalOpen).length ? ` · ${goals.filter(isGoalOpen).length}` : ''}</span>
             <span style={{ display: 'block', fontSize: 11.5, color: 'var(--text-muted)', marginTop: 1 }}>{tr('Things to buy and money goals now have their own page')}</span>
+          </span>
+          <ChevronRight size={16} style={{ color: 'var(--text-muted)' }} />
+        </button>
+
+        <button type="button" id="savings-held" className="card" onClick={() => shell?.goTo('held')}
+          style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', border: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
+          <span style={{ width: 34, height: 34, borderRadius: 10, background: 'var(--borrowed-bg)', color: 'var(--borrowed)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Vault size={16} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 13.5, fontWeight: 750, color: 'var(--text)' }}>{tr('Kept with me')}{held.people ? ` · ${formatAmount(held.owed)}` : ''}</span>
+            <span style={{ display: 'block', fontSize: 11.5, color: 'var(--text-muted)', marginTop: 1 }}>
+              {held.people ? `${tr('Friends’ savings you hold')} · ${held.people} ${held.people === 1 ? tr('person') : tr('people')} · ${tr('not counted as yours')}` : tr('A friend’s savings kept in your account — tracked apart from yours')}
+            </span>
           </span>
           <ChevronRight size={16} style={{ color: 'var(--text-muted)' }} />
         </button>

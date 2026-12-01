@@ -106,6 +106,12 @@ All data is private to your account: `firestore.rules` only lets a signed-in use
 - **Load past data**: paste a month of old entries, one per line (`5 groceries 450`)
 - Every write is optimistic and rolls back with a clear message if the server refuses it
 
+### 🔒 Kept with me — a friend's money you hold (4.7)
+- A friend sends you their savings to keep: **Kept with me** (Explore, sidebar, or the links on Accounts, Savings and Debts) records whose it is and which account it came into. The bank shows the real balance with it inside; **Home's balance, budgets, stats and net worth never count it as yours** — Accounts says "₹5,000 of this isn't yours · yours ₹8,000", each account says how much is whose, and Home shows a *Not yours* chip
+- **Move it** between your accounts (draw it out and keep it as cash) — or pick *Whose money? → theirs* in *Move money* — and it stays theirs wherever it goes
+- **Give it back** in cash or by UPI, all or part, **straight to them or through someone** ("Preetham, send it on to Muzamil"): it leaves your account at once but stays open, *on the way*, until you tap **Reached**. Paying them from your bank while their cash sits in your purse turns that cash into yours
+- Every step has a history you can undo; settled people move to *Given back*
+
 ### 🏦 Accounts — every bank, your cash, your cards (4.5)
 - **Accounts** page (Home → Explore): add every bank you use — SBI, HDFC, Canara, Indian Bank… with the last 4 digits, a colour and **what it's for** (*Salary*, *Savings*, *Expenses*, *Bills*, *Business*, *Joint*, *Emergency* or your own word) — plus **cash** and **credit cards** (what's due, the limit, what's left). The total across everything sits on top, with banks, cash and cards due under it
 - **Real balances**: enter what the bank app shows today; from then on every entry moves it. *Edit · set balance* re-matches it to the bank any time. Tap an account for its entries
