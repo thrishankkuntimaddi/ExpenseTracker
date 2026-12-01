@@ -672,6 +672,9 @@ describe('kept with me (a friend\'s money you hold)', async () => {
   it('Home and Savings point to it', () => {
     const home = wrap(<TodayTab {...common} settings={s} onAdd={noop} onAddIncome={noop} />);
     expect(home).toContain('id="home-held"');
+    // Balance = what's in the accounts (yours + Muzamil's 5,000 + Kiran's 0 left), your part under it
+    expect(home).toContain('id="home-balance-held"');
+    expect(home).toMatch(/id="home-balance-held"[\s\S]*?yours/);
     expect(wrap(<SavingsPage {...common} settings={s} />)).toContain('id="savings-held"');
     expect(wrap(<DebtsPage {...common} />)).toContain('id="debts-held-link"');
   });

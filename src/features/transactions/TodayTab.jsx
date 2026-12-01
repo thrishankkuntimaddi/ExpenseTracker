@@ -213,7 +213,12 @@ export default function TodayTab(props) {
         {isNow && safeToday && safeToday.status !== 'over'
           ? <Metric label={tr("Safe to spend today")} value={safeToday.safeToday} />
           : <Metric label={tr("Saved")} value={stats?.totalSavings ?? 0} />}
-        <Metric label={tr("Balance")} value={stats?.balance ?? 0} />
+        {/* This month with friends' money in the accounts: Balance is what's actually there (the bank
+            agrees), with your own part under it. Safe to spend and budgets stay on your own money. */}
+        {isNow && held.withMe > 0
+          ? <Metric id="home-balance-held" label={tr("Balance")} value={Math.round(((stats?.balance ?? 0) + held.withMe) * 100) / 100}
+              sub={`${formatAmount(stats?.balance ?? 0)} ${tr("yours")}`} />
+          : <Metric label={tr("Balance")} value={stats?.balance ?? 0} />}
       </div>
       {stats?.balanceParts?.length > 0 && (
         <div id="home-balance-fx" style={{ fontSize: 10.5, marginTop: 8, opacity: 0.85, lineHeight: 1.45 }}>
@@ -510,12 +515,13 @@ export default function TodayTab(props) {
   );
 }
 
-function Metric({ label: rawLabel, value }) {
+function Metric({ id, label: rawLabel, value, sub }) {
   const label = t(rawLabel);
   return (
-    <div style={{ minWidth: 0 }}>
+    <div id={id} style={{ minWidth: 0 }}>
       <div style={{ fontSize: 10, fontWeight: 600, opacity: 0.75, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</div>
       <div style={{ fontSize: 14, fontWeight: 700, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontVariantNumeric: 'tabular-nums' }}><RollingNumber value={value} /></div>
+      {sub && <div className="home-metric-sub" style={{ fontSize: 10.5, fontWeight: 650, opacity: 0.8, marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontVariantNumeric: 'tabular-nums' }}>{sub}</div>}
     </div>
   );
 }
