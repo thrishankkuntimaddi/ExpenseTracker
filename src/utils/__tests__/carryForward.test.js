@@ -29,6 +29,12 @@ describe('computeCarryForward', () => {
     expect(map['2027-01'].amount).toBe(-15000);
   });
 
+  it('money you had before tracking joins the first carry and flows on', () => {
+    const map = computeCarryForward({ transactions, income, settings: { carryForward: { ...settings.carryForward, opening: 1990.31 } }, upToMonth: '2026-12' });
+    expect(map['2026-11'].amount).toBe(21990.31);
+    expect(map['2026-12'].amount).toBe(16990.31);
+  });
+
   it('respects enabled=false and months before the start', () => {
     expect(computeCarryForward({ transactions, income, settings: { carryForward: { enabled: false } }, upToMonth: '2027-01' })).toEqual({});
     expect(computeCarryForward({ transactions, income, settings, upToMonth: '2026-10' })).toEqual({});

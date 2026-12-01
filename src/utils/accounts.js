@@ -248,6 +248,22 @@ export function homeBalance(transactions, income, settings, todayKey) {
 }
 
 /**
+ * How far Home's balance is from what the accounts hold (your own part —
+ * money kept for others is in the accounts but never in Home).
+ * Positive: Home says more. Negative: the accounts hold more than your entries add up to.
+ */
+export function balanceGap(transactions, income, settings, todayKey, b = accountBalances(transactions, income, settings, todayKey)) {
+  if (!b.setUp) return 0;
+  return Math.round((homeBalance(transactions, income, settings, todayKey) - (b.total - b.held)) * 100) / 100;
+}
+
+/** "Leave it" on the gap note: remembered per amount, so a new gap shows again. */
+export const GAP_HIDDEN_KEY = 'et_acct_gap_hidden';
+export function gapHidden(gap) {
+  try { return localStorage.getItem(GAP_HIDDEN_KEY) === String(gap); } catch { return false; }
+}
+
+/**
  * Anchors for the starter accounts: { [id]: { opening, openingDate } } so
  * that today MAIN + CASH = the Home balance and CASH = cash in hand.
  * Also what gets saved when the person first sets accounts up.

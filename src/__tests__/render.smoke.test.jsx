@@ -663,6 +663,20 @@ describe('kept with me (a friend\'s money you hold)', async () => {
     const gapOf = (h) => h.match(/id="accounts-gap"[\s\S]*?apart/)?.[0].replace(/\s*\(without what you keep for others\)/, '') ?? null;
     expect(gapOf(html)).toBe(gapOf(wrap(<AccountsPage {...common} settings={accts} onAddTransaction={noop} />)));
   });
+  it('Home says when the accounts hold more than the entries, and “My accounts are right” settles it', async () => {
+    const { balanceGap } = await import('../utils/accounts');
+    const { toKey } = await import('../utils/recurring');
+    const { getCarrySettings } = await import('../utils/carryForward');
+    const gap = balanceGap(transactions, income, accts, toKey(new Date()));
+    expect(Math.abs(gap)).toBeGreaterThan(1);
+    expect(wrap(<TodayTab {...common} settings={accts} onAdd={noop} onAddIncome={noop} />)).toContain('id="home-balance-gap"');
+    expect(wrap(<AccountsPage {...common} settings={accts} onAddTransaction={noop} />)).toContain('id="accounts-gap-trust"');
+    // The difference becomes money you had before tracking: Home and the accounts agree
+    const carry = getCarrySettings(accts);
+    const fixed = { ...accts, carryForward: { ...carry, opening: -gap } };
+    expect(wrap(<TodayTab {...common} settings={fixed} onAdd={noop} onAddIncome={noop} />)).not.toContain('id="home-balance-gap"');
+    expect(wrap(<AccountsPage {...common} settings={fixed} onAddTransaction={noop} />)).not.toContain('id="accounts-gap"');
+  });
   it('Move money asks whose money it is', () => {
     const b = accountBalances(transactions, income, s);
     const html = wrap(<MoveMoneyModal settings={s} balances={b} from="sbi" to="cash" onAdd={noop} onMoveHeld={noop} onClose={noop} />);

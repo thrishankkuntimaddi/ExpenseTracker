@@ -9,7 +9,7 @@ import { generateId } from '../../utils/storage';
 import { formatAmount, todayInputValue, dateInputToISO, isoToMonth, localMonthKey } from '../../utils/dateHelpers';
 import { TRANSACTION_TYPES as TYPES, getDirectionMeta, getSavingsType } from '../../utils/typeConfig';
 import { cashSummary } from '../../utils/cash';
-import { accountBalances, accountLabel, colorOf, heldResolver } from '../../utils/accounts';
+import { accountBalances, accountLabel, colorOf, heldResolver, balanceGap, gapHidden } from '../../utils/accounts';
 import { heldTotals } from '../../utils/held';
 import { KIND_ICON } from '../../components/accountChoice';
 import { useStats } from '../../hooks/useStats';
@@ -135,6 +135,9 @@ export default function TodayTab(props) {
   const acctShown = acctB.accounts.filter((a) => !a.archived);
   // Friends' money you're keeping: in the accounts above, never in Home's balance
   const held = heldTotals(settings, heldResolver(settings));
+  // Home's balance vs what the accounts hold — said in one line, fixed on Accounts
+  const gap = isNow && acctB.setUp && !stats?.balanceParts?.length ? balanceGap(transactions, income, settings, todayKey, acctB) : 0;
+  const showGap = Math.abs(gap) >= 1 && !gapHidden(gap);
   const dark = theme === 'monoflow';
   const savedThisMonth = monthTxns.filter((t) => t.type === 'savings').reduce((s, t) => s + (Number(t.amount) || 0), 0);
   const resp = respSummary(settings?.responsibilities ?? [], transactions, todayKey);
@@ -224,6 +227,16 @@ export default function TodayTab(props) {
         <div id="home-balance-fx" style={{ fontSize: 10.5, marginTop: 8, opacity: 0.85, lineHeight: 1.45 }}>
           {tr("Balance at today’s rates:")} {stats.balanceParts.map((p) => formatAmount(p.amount, p.currency)).join(' + ').replace(/\+ -/g, '− ').replace(/\+ −/g, '− ')}
         </div>
+      )}
+      {showGap && (
+        <button type="button" id="home-balance-gap" data-no-swipe onClick={(e) => { e.stopPropagation(); shell?.goTo('accounts'); }}
+          style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', marginTop: 10, padding: '7px 10px', border: 'none', borderRadius: 10, background: 'var(--surface2)', color: 'var(--text)', fontFamily: 'inherit', fontSize: 11.5, lineHeight: 1.4, cursor: 'pointer', textAlign: 'left' }}>
+          <Sign kind="warn" size={13} style={{ flexShrink: 0, opacity: 0.8 }} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            {tr("Your accounts hold")} <strong>{formatAmount(acctB.total - acctB.held)}</strong> · <strong>{formatAmount(Math.abs(gap))}</strong> {gap < 0 ? tr("more than your entries") : tr("less than your entries")}
+          </span>
+          <ArrowUpRight size={13} style={{ flexShrink: 0, opacity: 0.7 }} />
+        </button>
       )}
       {isNow && (acctB.setUp || cash.used || held.withMe > 0) && (
         <div id="home-accounts" className="home-accounts" data-no-swipe aria-label={tr("Accounts")}>

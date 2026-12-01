@@ -10,7 +10,7 @@ import { PageHeader, HeaderAction, SummaryCard, SectionHeading, PrimaryPill } fr
 import { useShell } from '../../app/shellContext';
 import {
   accountBalances, accountEntries, accountLabel, colorOf, defaultAccountId, legacyAccountId, cashAccountId,
-  materialise, anchorFor, nextColor, homeBalance, ACCOUNT_KINDS, MAIN,
+  materialise, anchorFor, nextColor, balanceGap, GAP_HIDDEN_KEY, ACCOUNT_KINDS, MAIN,
 } from '../../utils/accounts';
 import { KIND_ICON } from '../../components/accountChoice';
 import { generateId } from '../../utils/storage';
@@ -23,6 +23,7 @@ import { heldList, addMove } from '../../utils/held';
 import Portal from '../../components/Portal';
 import { useEscape } from '../../hooks/useEscape';
 import { t as tr } from '../../i18n';
+import { getCarrySettings } from '../../utils/carryForward';
 
 const GROUP_TITLES = { bank: 'Bank accounts', cash: 'Cash', card: 'Credit cards' };
 
@@ -36,17 +37,17 @@ export default function AccountsPage({ transactions = [], income = [], settings,
   const [open, setOpen] = useState(null);           // account id: its entries
   const [showClosed, setShowClosed] = useState(false);
   const defaultId = defaultAccountId(settings);
-  // Home's balance and the accounts' total should agree; when they don't
-  // (an entry back-dated before an account was set up, before 4.6.0 counted
-  // those), offer to put the difference on the default account.
-  const gap = useMemo(() => {
-    if (!b.setUp) return 0;
-    const home = homeBalance(transactions, income, settings, todayKey);
-    // Money kept for others is in the accounts but never in Home's balance
-    return Math.round((home - (b.total - b.held)) * 100) / 100;
-  }, [b, transactions, income, settings, todayKey]);
-  const [gapHidden, setGapHidden] = useState(() => { try { return localStorage.getItem('et_acct_gap_hidden'); } catch { return null; } });
+  // Home's balance and the accounts' total should agree. When they don't, say
+  // so plainly and let the person pick which side is right: the accounts (the
+  // bank app) — the difference is money they had before tracking — or Home.
+  const gap = useMemo(() => balanceGap(transactions, income, settings, todayKey, b), [b, transactions, income, settings, todayKey]);
+  const [gapHidden, setGapHidden] = useState(() => { try { return localStorage.getItem(GAP_HIDDEN_KEY); } catch { return null; } });
   const showGap = b.setUp && Math.abs(gap) >= 0.01 && gapHidden !== String(gap);
+  const carry = getCarrySettings(settings);
+  function trustAccounts() {
+    onPatchSettings({ carryForward: { ...carry, opening: Math.round(((Number(carry.opening) || 0) - gap) * 100) / 100 } });
+    shell?.toast?.({ text: tr('Home now matches your accounts'), sign: 'check' });
+  }
   function closeGap() {
     const acc = b.accounts.find((a) => a.id === defaultId);
     if (!acc) return;
@@ -57,7 +58,7 @@ export default function AccountsPage({ transactions = [], income = [], settings,
     shell?.toast?.({ text: `${gap > 0 ? '+' : '−'}${formatAmount(Math.abs(gap))} → ${accountLabel(acc)}`, sign: 'check' });
   }
   function hideGap() {
-    try { localStorage.setItem('et_acct_gap_hidden', String(gap)); } catch { /* storage unavailable */ }
+    try { localStorage.setItem(GAP_HIDDEN_KEY, String(gap)); } catch { /* storage unavailable */ }
     setGapHidden(String(gap));
   }
 
@@ -132,10 +133,13 @@ export default function AccountsPage({ transactions = [], income = [], settings,
               {tr('Home says')} {formatAmount(b.total - b.held + gap)} · {tr('your accounts add up to')} {formatAmount(b.total - b.held)}{b.held > 0 ? ` ${tr('(without what you keep for others)')}` : ''}
             </div>
             <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              {formatAmount(Math.abs(gap))} {tr('apart — usually an entry dated before you set an account up (a billing closed later, a back-dated expense). From now on those count by themselves.')}
+              {formatAmount(Math.abs(gap))} {tr('apart.')} {gap < 0
+                ? tr('Usually money you already had before you started tracking, or income you didn’t enter. If your accounts match your bank app, keep them.')
+                : tr('Usually an entry dated before you set an account up, or spending you didn’t enter. If your accounts match your bank app, keep them.')}
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <PrimaryPill id="accounts-gap-fix" onClick={closeGap}>{gap > 0 ? `${tr('Add')} ${formatAmount(gap)} ${tr('to')}` : `${tr('Take')} ${formatAmount(-gap)} ${tr('off')}`} {accountLabel(b.accounts.find((a) => a.id === defaultId))}</PrimaryPill>
+              {carry.enabled && <PrimaryPill id="accounts-gap-trust" onClick={trustAccounts}>{tr('My accounts are right')}</PrimaryPill>}
+              <button type="button" id="accounts-gap-fix" className="add-paid-opt" style={{ padding: '10px 14px' }} onClick={closeGap}>{tr('Home is right')} · {gap > 0 ? `${tr('add')} ${formatAmount(gap)} ${tr('to')}` : `${tr('take')} ${formatAmount(-gap)} ${tr('off')}`} {accountLabel(b.accounts.find((a) => a.id === defaultId))}</button>
               <button type="button" className="add-paid-opt" style={{ padding: '10px 14px' }} onClick={hideGap}>{tr('Leave it')}</button>
             </div>
           </div>

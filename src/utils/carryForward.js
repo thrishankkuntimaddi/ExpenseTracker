@@ -8,13 +8,15 @@
 // the ledger on every render, so a late edit to October automatically
 // corrects November. They are flagged isCarryForward and never editable.
 //
-// settings.carryForward = { enabled, startMonth: 'YYYY-MM', includeNegative }
+// settings.carryForward = { enabled, startMonth: 'YYYY-MM', includeNegative, opening }
+// opening: money you already had before you started tracking. It joins the
+// first carry, so Home's balance can match what the accounts really hold.
 import { localMonthKey } from './dateHelpers';
 import { formatMonthLabel } from './periodHelpers';
 import { computeStats } from './finance';
 import { byCurrency, isMixed } from './fx';
 
-export const DEFAULT_CARRY_SETTINGS = { enabled: true, startMonth: '2026-11', includeNegative: false };
+export const DEFAULT_CARRY_SETTINGS = { enabled: true, startMonth: '2026-11', includeNegative: false, opening: 0 };
 
 export function getCarrySettings(settings) {
   return { ...DEFAULT_CARRY_SETTINGS, ...(settings?.carryForward ?? {}) };
@@ -45,7 +47,7 @@ export function computeCarryForward({ transactions = [], income = [], settings, 
   income.forEach((i) => { const k = localMonthKey(i.date); if (k) (incByMonth[k] ||= []).push(i); });
 
   const out = {};
-  let carryIn = 0;                              // nothing flows into the month before startMonth
+  let carryIn = round2(Number(cfg.opening) || 0);  // only what you had before tracking flows into the month before startMonth
   let m = shiftMonth(cfg.startMonth, -1);
   let guard = 0;
   while (m < upToMonth && guard++ < 600) {
@@ -85,7 +87,9 @@ export function withCarryForward(income = [], transactions = [], settings, upToM
     const t = byCurrency(transactions), i = byCurrency(income.filter((e) => !e.isCarryForward));
     const extra = [];
     [...new Set([...Object.keys(t), ...Object.keys(i)])].sort().forEach((cur) => {
-      const map = computeCarryForward({ transactions: t[cur] ?? [], income: i[cur] ?? [], settings, upToMonth });
+      // The starting money is in your display currency only
+      const cfg = cur === fx.display ? settings : { ...settings, carryForward: { ...getCarrySettings(settings), opening: 0 } };
+      const map = computeCarryForward({ transactions: t[cur] ?? [], income: i[cur] ?? [], settings: cfg, upToMonth });
       Object.entries(map).filter(([, v]) => v.amount !== 0).forEach(([k, v]) => {
         const e = { ...carryEntry(k, v), currency: cur, fxLive: true };
         if (cur !== fx.display) e.id = `carry_${k}_${cur}`;

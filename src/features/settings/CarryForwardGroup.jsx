@@ -4,6 +4,7 @@ import { Group } from './SettingsGroup';
 import { getCarrySettings } from '../../utils/carryForward';
 import { formatMonthLabel } from '../../utils/periodHelpers';
 import { t as tr } from '../../i18n';
+import { formatAmount } from '../../utils/dateHelpers';
 
 export default function CarryForwardGroup({ settings, onPatchSettings }) {
   const carry = getCarrySettings(settings);
@@ -44,6 +45,12 @@ export default function CarryForwardGroup({ settings, onPatchSettings }) {
               <span>{tr("Also carry a deficit (negative leftover)")}</span>
               <input type="checkbox" checked={!!carry.includeNegative} onChange={e => setCarry({ includeNegative: e.target.checked })} style={{ width: 16, height: 16, accentColor: 'var(--accent)' }} />
             </label>
+            {Number(carry.opening) ? (
+              <div id="settings-carry-opening" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>
+                <span>{tr("Money you had before tracking")} <strong style={{ color: 'var(--text)' }}>{formatAmount(carry.opening)}</strong></span>
+                <button type="button" onClick={() => setCarry({ opening: 0 })} style={{ padding: '5px 10px', borderRadius: 9, fontSize: 11.5, fontWeight: 650, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontFamily: 'inherit', cursor: 'pointer' }}>{tr("Remove")}</button>
+              </div>
+            ) : null}
             <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.55 }}>
               {tr("The carried amount is computed live from the previous month, so a late edit to")} {formatMonthLabel(carry.startMonth === '2026-11' ? '2026-10' : carry.startMonth)} {tr("updates it automatically. It is shown as an")} <strong>{tr("auto")}</strong> {tr("line on the Income tab and counted in that month's income and balance.")}
             </div>
