@@ -183,7 +183,9 @@ jobs:
 
   release:
     name: Publish release
-    if: startsWith(github.ref, 'refs/tags/')
+    # A desktop build GitHub never started (no Mac/Windows machine free → "cancelled")
+    # must not hold back Android and the rest. A build that really failed still stops it.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') && needs.android.result == 'success' && needs.desktop.result != 'failure' }}
     needs: [android, desktop]
     runs-on: ubuntu-latest
     steps:
@@ -192,6 +194,22 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      # A skipped desktop build: keep its download button working with the previous
+      # release's installer. No .sig is copied, so the auto-updater skips that platform
+      # (people on it stay on their version until the next release) — never a wrong update.
+      - name: Fill in missing desktop installers from the previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
+          for f in ExpenseTracker-Mac-AppleSilicon.dmg ExpenseTracker-Mac-Intel.dmg ExpenseTracker-Windows-Setup.exe ExpenseTracker-Linux.AppImage; do
+            [ -f "out/$f" ] && continue
+            if [ -n "$prev" ] && gh release download "$prev" --repo "$GITHUB_REPOSITORY" --pattern "$f" --dir out; then
+              echo "::warning::$f wasn't built this time — using the one from $prev"
+            else
+              echo "::warning::$f wasn't built and no earlier copy was found — it's missing from this release"
+            fi
+          done
       - name: Desktop update manifest (latest.json)
         run: node scripts/make-latest-json.mjs out "$GITHUB_REF_NAME"
       - uses: softprops/action-gh-release@v2
