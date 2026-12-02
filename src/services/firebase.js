@@ -11,6 +11,7 @@ import {
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
+  CACHE_SIZE_UNLIMITED,
   terminate,
   clearIndexedDbPersistence,
   connectFirestoreEmulator,
@@ -44,9 +45,11 @@ if (auth) {
 
 // Firestore with IndexedDB offline cache: instant first paint from disk,
 // offline reads/writes, and only changed docs re-downloaded on reconnect.
+// Unlimited: the ledgers are read from this cache and only changes come from
+// the server (services/deltaSync.js), so entries must never be evicted.
 export const db = app ? initializeFirestore(app, {
   ignoreUndefinedProperties: true,
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED }),
 }) : null;
 
 // Local testing only (`npm run dev` with VITE_USE_EMULATORS=1): talk to the

@@ -14,7 +14,7 @@ vi.mock('../../services/firestore', () => ({
   updateSettings: async (uid, s) => { fs.writes.push(s); },
   addTransaction: async () => {}, updateTransaction: async (uid, t, removed) => { fs.updates.push({ t, removed }); }, trashTransaction: async () => {},
   addIncome: async () => {}, updateIncome: async (uid, t, removed) => { fs.updates.push({ t, removed }); }, trashIncome: async () => {},
-  restoreFromRecentlyDeleted: async () => {}, permanentlyDeleteFromRecentlyDeleted: async () => {}, emptyRecentlyDeleted: async () => {},
+  refreshEntry: async () => {}, restoreFromRecentlyDeleted: async () => {}, permanentlyDeleteFromRecentlyDeleted: async () => {}, emptyRecentlyDeleted: async () => {},
 }));
 vi.mock('../../services/sync', () => ({ background: (p) => p, readableFirestoreError: () => '' }));
 

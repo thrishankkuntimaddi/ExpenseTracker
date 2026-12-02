@@ -20,6 +20,7 @@ import {
   restoreFromRecentlyDeleted,
   permanentlyDeleteFromRecentlyDeleted,
   emptyRecentlyDeleted,
+  refreshEntry,
 } from "../services/firestore";
 
 // Theme is a per-device setting (utils/theme.js), not part of synced settings.
@@ -119,6 +120,20 @@ export function useFirestoreData(uid, email) {
       setSettingsLoaded(false);
     };
   }, [uid]);
+
+  // Deleted on another device while this one only listens for changes: the
+  // entry sits in Recently Deleted but still here — ask the server about it
+  // once (one read), which takes it off this device too
+  const askedGone = useRef(new Set());
+  useEffect(() => {
+    if (!uid || !loaded) return;
+    for (const id of staleTrashIds(recentlyDeleted, transactions, income)) {
+      const key = `${id.kind}:${id.id}`;
+      if (askedGone.current.has(key)) continue;
+      askedGone.current.add(key);
+      refreshEntry(uid, id.kind, id.id).catch(() => askedGone.current.delete(key));
+    }
+  }, [uid, loaded, recentlyDeleted, transactions, income]);
 
   const reportError = useCallback((action, err) => {
     console.error(`[${action}] Firestore write failed:`, err?.code, err?.message, err);
@@ -310,4 +325,20 @@ export function stamp(entry, display) {
   const day = localDateKey(rest.date) ?? undefined;
   const a = perUsd(currency, day), b = perUsd(display, day);
   return { ...rest, currency, ...(a?.exact && b?.exact ? { fx: { [currency]: a.rate, [display]: b.rate } } : {}) };
+}
+
+/** Entries in Recently Deleted that are still in the ledger here:
+    [{ kind: 'transaction' | 'income', id }]. Billings live elsewhere. */
+export function staleTrashIds(trash, transactions, income) {
+  const txnIds = new Set((transactions ?? []).map((t) => t.id));
+  const incIds = new Set((income ?? []).map((i) => i.id));
+  const out = [];
+  for (const item of trash ?? []) {
+    const id = item?.originalData?.id ?? item?.id;
+    if (!id) continue;
+    if (item.itemType === 'income' ? incIds.has(id) : item.itemType === 'expense' && txnIds.has(id)) {
+      out.push({ kind: item.itemType === 'income' ? 'income' : 'transaction', id });
+    }
+  }
+  return out;
 }

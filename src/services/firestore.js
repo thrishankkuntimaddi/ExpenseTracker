@@ -3,9 +3,10 @@ import {
   doc, collection, updateDoc, deleteDoc,
   onSnapshot, query, orderBy, serverTimestamp, setDoc, getDoc,
   deleteField, getDocs, writeBatch, getDocsFromServer, getDocFromServer,
-  increment, limit, addDoc,
+  increment, limit, addDoc, where, getDocsFromCache, getCountFromServer, Timestamp,
 } from "firebase/firestore";
 import { db } from "./firebase";
+import { syncCollection } from "./deltaSync";
 import { BACKUP_COLLECTIONS, buildBackup } from "../utils/backup";
 import { noteSnapshot, reportListenError } from "./sync";
 
@@ -57,6 +58,20 @@ function listen(target, what, onSnap, options = { includeMetadataChanges: false 
   }
 }
 
+/* The Firestore calls delta sync makes (injected so tests can stand in) */
+const SYNC_FS = {
+  query, where, onSnapshot, listen, getDocsFromCache, getDocsFromServer, getCountFromServer,
+  fromMillis: (ms) => Timestamp.fromMillis(ms),
+  report: reportListenError,
+};
+
+/** Ask the server for one entry: if it was deleted on another device, it
+    leaves this device's copy too (the change-only listener can't see that). */
+export async function refreshEntry(uid, kind, id) {
+  const ref = kind === "income" ? incDocRef(uid, id) : txnRef(uid, id);
+  await getDocFromServer(ref);
+}
+
 /* ── Real-time listener ───────────────────────────────────────────
    Fires onData({ transactions[], income[], settings{} }) on change.
    Returns unsubscribe fn.
@@ -71,25 +86,16 @@ export function subscribeToUserData(uid, onData) {
     onData({ transactions: txns, income: incomes, settings, source });
   }
 
-  // Transactions sub-collection
-  const unsubTxns = listen(
-    query(txnsRef(uid)),
-    "transactions",
-    (snap) => {
-      txns = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      emit('transactions');
-    }
-  );
-
-  // Income sub-collection
-  const unsubInc = listen(
-    query(incRef(uid)),
-    "income",
-    (snap) => {
-      incomes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      emit('income');
-    }
-  );
+  // Transactions and income: only what changed since this device last saw
+  // them is read from the server (services/deltaSync.js)
+  const unsubTxns = syncCollection({
+    uid, name: "transactions", ref: txnsRef(uid), fs: SYNC_FS,
+    onDocs: (docs) => { txns = docs.map((d) => ({ id: d.id, ...d.data() })); emit('transactions'); },
+  });
+  const unsubInc = syncCollection({
+    uid, name: "income", ref: incRef(uid), fs: SYNC_FS,
+    onDocs: (docs) => { incomes = docs.map((d) => ({ id: d.id, ...d.data() })); emit('income'); },
+  });
 
   // User document (settings)
   const unsubUser = listen(

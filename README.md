@@ -679,7 +679,7 @@ shared_trips/{tripId}               ← { name, currency?, startDate, endDate?, 
 - [x] **Google Drive backup** and restore (3.11)
 - [x] **Cloud push** for website reminders, pop-up reminders on Android (3.11)
 - [x] **Shared trips** — invite by QR / link / email / friends, per-person editing, wallet balances, full share images (3.12)
-- [ ] **Sync only what changed** since the last visit (far fewer Firestore reads)
+- [x] **Sync only what changed** since the last visit — entries come from the device, the server sends only changes (far fewer Firestore reads)
 - [x] **Auto-capture UPI and bank payments** on Android, on-device — in the Play build (`ExpenseTracker-Play.aab`); Android 15+ hides some bank SMS from all apps
 - [x] **Receipt photos and OCR** — scan a receipt or UPI screenshot in Add → Expense, read on the phone (ML Kit) (3.28)
 - [x] **Home-screen widgets** on Android — quick add, this month, bills due (3.28)
