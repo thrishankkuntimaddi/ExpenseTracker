@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Baloo'; src: url('file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/fonts/Baloo2.ttf'); font-weight: 400 800; }
+  @font-face { font-family: 'Kalam'; src: url('file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/fonts/Kalam-Bold.ttf'); font-weight: 700; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Baloo'; color: #1F1A17; }
+  .card { position: absolute; inset: 0; background: #FBF6EC; display: none; }
+  .card.on { display: block; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(#EADFCB 3px, transparent 3.5px); background-size: 46px 46px; opacity: .7; }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .kicker { font-weight: 700; font-size: 34px; letter-spacing: 8px; color: #8A7F72; }
+  .big { font-weight: 800; font-size: 104px; line-height: 1.05; }
+  .sub { font-family: 'Kalam'; font-size: 48px; color: #6A5A4A; margin-top: 18px; }
+  .chip { display: inline-block; padding: 8px 28px; border-radius: 40px; font-weight: 700; font-size: 30px; letter-spacing: 4px; }
+  .red { color: #C2352B; } .green { color: #2E8B57; }
+  .side { position: absolute; top: 0; bottom: 0; width: 600px; display: flex; flex-direction: column; justify-content: center; padding: 0 70px; box-sizing: border-box; }
+  .side.l { left: 0; } .side.r { right: 0; }
+  .side h1 { margin: 14px 0 0; font-size: 84px; line-height: 1.02; }
+  .side h2 { margin: 22px 0 0; font-size: 66px; line-height: 1.05; }
+  .side p { font-family: 'Kalam'; font-size: 44px; color: #6A5A4A; margin: 22px 0 0; }
+  .frame { position: absolute; left: 50%; top: 40px; width: 562px; height: 1000px; margin-left: -281px; border-radius: 26px; box-shadow: 0 14px 40px rgba(42,34,32,.25); border: 6px solid #2A2220; box-sizing: border-box; }
+  .res { position: absolute; top: 90px; width: 820px; display: flex; gap: 34px; align-items: center; }
+  .res img { width: 330px; height: 587px; object-fit: cover; border-radius: 20px; border: 6px solid #2A2220; }
+  .res .t { flex: 1; }
+  .res h3 { margin: 0; font-size: 56px; line-height: 1; }
+  .res ul { margin: 22px 0 0; padding: 0; list-style: none; font-size: 40px; font-weight: 700; line-height: 1.35; }
+  .vs { position: absolute; left: 50%; top: 360px; margin-left: -70px; width: 140px; height: 140px; border-radius: 50%; background: #1F1A17; color: #F7D23E; font-weight: 800; font-size: 64px; display: flex; align-items: center; justify-content: center; }
+  .pill { position: absolute; left: 50%; transform: translateX(-50%); bottom: 70px; background: #1F1A17; color: #fff; border-radius: 90px; padding: 22px 60px; display: flex; gap: 30px; align-items: center; }
+</style></head>
+<body>
+<div id="intro" class="card"><div class="dots"></div><div class="center">
+  <div class="kicker" id="i-k"></div><div class="big" id="i-t"></div><div class="sub" id="i-s"></div>
+  <div style="margin-top:40px;display:flex;gap:30px"><span class="chip" style="background:#FBE3E0;color:#C2352B">WITHOUT IT</span><span class="chip" style="background:#E3F4E9;color:#2E8B57">WITH IT</span></div>
+</div></div>
+<div id="sideA" class="card"><div class="dots"></div><div class="frame"></div>
+  <div class="side l"><span class="chip" style="background:#FBE3E0;color:#C2352B;align-self:flex-start">WITHOUT IT</span><h2 id="a-t"></h2><p id="a-s"></p></div>
+  <div class="side r"><div class="kicker" id="a-k"></div><h1 class="red" id="a-q">Watch what goes wrong.</h1></div>
+</div>
+<div id="sideB" class="card"><div class="dots"></div><div class="frame"></div>
+  <div class="side l"><span class="chip" style="background:#E3F4E9;color:#2E8B57;align-self:flex-start">WITH IT</span><h2 id="b-t"></h2><p id="b-s"></p></div>
+  <div class="side r"><div class="kicker" id="b-k"></div><h1 class="green" id="b-q">Now watch the same problem — handled.</h1></div>
+</div>
+<div id="cliff" class="card" style="background:#1F1A17;color:#fff"><div class="center">
+  <div class="kicker" style="color:#F7D23E">SAME PROBLEM · DIFFERENT HABIT</div>
+  <div class="big" id="c-t" style="color:#fff">Now watch someone who kept track…</div>
+</div></div>
+<div id="results" class="card"><div class="dots"></div>
+  <div class="center" style="justify-content:flex-start;padding-top:20px"><div class="kicker">THE RESULT</div></div>
+  <div class="res" style="left:80px"><img id="r-ai"><div class="t"><h3 class="red">Without it</h3><ul id="r-a"></ul></div></div>
+  <div class="vs">VS</div>
+  <div class="res" style="right:80px;flex-direction:row-reverse;text-align:right"><img id="r-bi"><div class="t"><h3 class="green">With it</h3><ul id="r-b"></ul></div></div>
+  <div class="pill"><span style="font-weight:800;font-size:46px" id="r-f"></span><span style="font-family:Kalam;font-size:36px;color:#D9CFC0">Expense Tracker · powered by Poelys</span></div>
+</div>
+<div id="end" class="card"><div class="dots"></div><div class="center">
+  <img src="file:///Users/thrishankkuntimaddi/Documents/LOST.DIR/ExpenseTracker/public/icon-512.png" style="width:200px;height:200px;border-radius:46px;border:6px solid #2A2220;background:#fff">
+  <div class="big" style="margin-top:26px">Expense Tracker</div>
+  <div class="sub" style="margin-top:6px">powered by Poelys</div>
+  <div style="margin-top:44px;background:#1F1A17;border-radius:100px;padding:20px 64px;display:flex;align-items:center;gap:30px">
+    <span id="e-n" style="font-weight:800;font-size:130px;color:#F7D23E;line-height:1"></span>
+    <span style="text-align:left"><span id="e-l" style="font-weight:800;font-size:58px;color:#fff;display:block;line-height:1"></span><span style="font-family:Kalam;font-size:32px;color:#D9CFC0">videos to the full launch</span></span>
+  </div>
+  <div class="kicker" style="margin-top:40px">10 STORIES · 10 LIVES · ONE APP</div>
+</div></div>
+<script>
+window.show = (id, d) => {
+  document.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', c.id === id));
+  for (const k in d) { const el = document.getElementById(k); if (!el) continue; if (el.tagName === 'IMG') el.src = d[k]; else if (k === 'r-a' || k === 'r-b') el.innerHTML = d[k].map((x) => `<li>${x}</li>`).join(''); else el.textContent = d[k]; }
+  return document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.complete ? 1 : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+};
+</script>
+</body></html>

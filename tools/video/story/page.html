@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Baloo'; src: url('file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/fonts/Baloo2.ttf'); font-weight: 400 800; }
+  @font-face { font-family: 'Kalam'; src: url('file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/fonts/Kalam-Bold.ttf'); font-weight: 700; }
+  @font-face { font-family: 'Kalam'; src: url('file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/fonts/Kalam-Regular.ttf'); font-weight: 400; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="v" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search);
+  const ep = q.get('ep');
+  const LAND = q.get('land') === '1';
+  window.VW = LAND ? 1920 : 1080; window.VH = LAND ? 1080 : 1920; window.LAND = LAND;
+  const sv = document.getElementById('v');
+  sv.setAttribute('width', window.VW); sv.setAttribute('height', window.VH); sv.setAttribute('viewBox', `0 0 ${window.VW} ${window.VH}`);
+  const WORK = 'file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/ep/' + ep + '/';
+  const load = (src) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('load ' + src)); document.head.appendChild(s); });
+  for (const f of ['lib.js', 'rig.js', 'sets.js', 'cast.js', 'fx.js', 'player.js']) await load(f);
+  await load('episodes/' + ep + '.js');
+  try { await load(WORK + 'voices.js'); } catch (e) { window.VOICES = {}; }
+  await document.fonts.load('800 60px Baloo'); await document.fonts.load('700 30px Kalam');
+  const svg = document.getElementById('v');
+  const P = PLAYER.build(svg, window.EP, window.VOICES);
+  // wait for every <image> (app screenshots, icon)
+  await Promise.all([...svg.querySelectorAll('image')].map((im) => new Promise((ok) => { const i = new Image(); i.onload = ok; i.onerror = ok; i.src = im.getAttribute('href'); })));
+  P.cues.duration = P.duration;
+  window.scene = { duration: P.duration, setTime: P.setTime, cues: P.cues, ready: true,
+    shots: P.shots.map((s) => [s.def.set || (s.def.app ? 'app' : ''), +s.t0.toFixed(2), +s.t1.toFixed(2)]) };
+  P.setTime(0);
+})().catch((e) => { console.log('SCENE ERROR ' + e.message + ' ' + e.stack); });
+</script>
+</body>
+</html>

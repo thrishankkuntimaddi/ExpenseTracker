@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Baloo'; src: url('file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/fonts/Baloo2.ttf'); font-weight: 400 800; }
+  @font-face { font-family: 'Kalam'; src: url('file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/fonts/Kalam-Bold.ttf'); font-weight: 700; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Baloo'; color: #1F1A17; }
+  .card { position: absolute; inset: 0; background: #FBF6EC; display: none; }
+  .card.on { display: block; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(#EADFCB 3px, transparent 3.5px); background-size: 46px 46px; opacity: .7; }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 70px; }
+  .kicker { font-weight: 700; font-size: 36px; letter-spacing: 6px; color: #8A7F72; }
+  .big { font-weight: 800; font-size: 112px; line-height: 1.04; margin-top: 18px; }
+  .sub { font-family: 'Kalam'; font-size: 50px; color: #6A5A4A; margin-top: 26px; }
+  .chip { display: inline-block; padding: 10px 30px; border-radius: 40px; font-weight: 700; font-size: 34px; letter-spacing: 4px; }
+  .epchip { background: #F2C230; color: #1F1A17; }
+  .row { position: absolute; left: 60px; right: 60px; display: flex; gap: 40px; align-items: center; }
+  .row img { width: 400px; height: 711px; object-fit: cover; border-radius: 24px; border: 6px solid #2A2220; }
+  .row h3 { margin: 0; font-size: 70px; line-height: 1; }
+  .row ul { margin: 26px 0 0; padding: 0; list-style: none; font-size: 46px; font-weight: 700; line-height: 1.3; }
+  .vs { position: absolute; left: 50%; top: 905px; margin-left: -75px; width: 150px; height: 150px; border-radius: 50%; background: #1F1A17; color: #F7D23E; font-weight: 800; font-size: 66px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+  .red { color: #C2352B; } .green { color: #2E8B57; }
+</style></head>
+<body>
+<div id="intro" class="card"><div class="dots"></div><div class="center">
+  <span class="chip epchip" id="i-ep"></span>
+  <div class="kicker" id="i-k" style="margin-top:34px"></div>
+  <div class="big" id="i-t"></div>
+  <div class="sub" id="i-s"></div>
+  <div style="margin-top:56px;display:flex;gap:26px"><span class="chip" style="background:#FBE3E0;color:#C2352B">WITHOUT IT</span><span class="chip" style="background:#E3F4E9;color:#2E8B57">WITH IT</span></div>
+</div></div>
+<div id="cliff" class="card" style="background:#1F1A17;color:#fff"><div class="center">
+  <div class="kicker" style="color:#F7D23E">SAME PROBLEM · DIFFERENT HABIT</div>
+  <div class="big" style="color:#fff">Now watch someone who kept track…</div>
+</div></div>
+<div id="results" class="card"><div class="dots"></div>
+  <div style="position:absolute;top:70px;width:100%;text-align:center"><span class="chip epchip" id="r-ep"></span><div class="kicker" style="margin-top:22px">THE RESULT</div></div>
+  <div class="row" style="top:230px"><img id="r-ai"><div><h3 class="red">Without it</h3><ul id="r-a"></ul></div></div>
+  <div class="vs">VS</div>
+  <div class="row" style="top:1010px;flex-direction:row-reverse;text-align:right"><img id="r-bi"><div><h3 class="green">With it</h3><ul id="r-b"></ul></div></div>
+  <div style="position:absolute;bottom:70px;width:100%;text-align:center;font-family:Kalam;font-size:40px;color:#6A5A4A" id="r-f"></div>
+</div>
+<div id="end" class="card"><div class="dots"></div><div class="center">
+  <img src="file:///Users/thrishankkuntimaddi/Documents/LOST.DIR/ExpenseTracker/public/icon-512.png" style="width:220px;height:220px;border-radius:52px;border:6px solid #2A2220;background:#fff">
+  <div class="big" style="font-size:92px;margin-top:40px">Expense Tracker</div>
+  <div class="sub" style="margin-top:4px;font-size:46px">powered by Poelys</div>
+  <div style="margin-top:70px;background:#1F1A17;border-radius:100px;padding:24px 66px;display:flex;align-items:center;gap:30px">
+    <span id="e-n" style="font-weight:800;font-size:130px;color:#F7D23E;line-height:1"></span>
+    <span style="text-align:left"><span id="e-l" style="font-weight:800;font-size:58px;color:#fff;display:block;line-height:1"></span><span style="font-family:Kalam;font-size:32px;color:#D9CFC0">videos to the full launch</span></span>
+  </div>
+  <div class="kicker" style="margin-top:60px">10 STORIES · 10 LIVES · ONE APP</div>
+</div></div>
+<script>
+window.show = (id, d) => {
+  document.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', c.id === id));
+  for (const k in d) { const el = document.getElementById(k); if (!el) continue; if (el.tagName === 'IMG') el.src = d[k]; else if (k === 'r-a' || k === 'r-b') el.innerHTML = d[k].map((x) => `<li>${x}</li>`).join(''); else el.textContent = d[k]; }
+  return document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.complete ? 1 : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+};
+</script>
+</body></html>

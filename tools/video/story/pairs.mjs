@@ -1,0 +1,23 @@
+// Comparison pairs: the two stories per feature and their results.
+export const PAIRS = {
+  1: { feature: 'Expenses', title: 'Where did the money go?', a: ['A1', 'The 20th', 'Rohan never wrote down a single rupee.'], b: ['B1', 'The Chai Count', 'Kavya logged every ₹20 chai.'],
+    ra: ['₹340 left on the 20th', '11 days to survive', 'A lie to Amma'], rb: ['₹1,200 left on the 30th', 'Knew every rupee', 'Samosas for everyone'] },
+  2: { feature: 'Money In', title: 'What actually came in?', a: ['A2', 'The Bonus That Wasn\'t', 'Salary, freelance and a friend\'s money — all mixed up.'], b: ['B2', 'Amma Earns Too', 'Every tuition rupee written down.'],
+    ra: ['₹12,000 of Priya\'s money spent', 'Thought it was a bonus', '"Next month" to a friend'], rb: ['₹31,200 earned in 6 months', 'Exam fee paid on time', '"The real CFO of this house"'] },
+  3: { feature: 'Billings', title: 'The grocery run', a: ['A3', 'Just Get the Groceries', 'The list lived in Suresh\'s head.'], b: ['B3', 'One List, One Bill', 'The list lived in the app.'],
+    ra: ['3 trips', '4 items forgotten', '₹804 on things nobody needed'], rb: ['1 trip', '0 items forgotten', '₹3,376 · one bill · sweets for Ammamma'] },
+  4: { feature: 'Bills', title: 'Due dates', a: ['A4', 'Power Cut', 'Thatha trusted his diary.'], b: ['B4', 'The Quiet Sunday', 'Suresh checks every Sunday.'],
+    ra: ['Power cut in the last over', '₹300 reconnection fine', 'An exam night by phone torch'], rb: ['Rent, fees, SIP, power: paid', 'Nothing in his head', 'His first Sunday nap in years'] },
+  5: { feature: 'Budget', title: 'Payday', a: ['A5', 'Salary Day Hero', '"Budgets are for small salaries."'], b: ['B5', '92%', 'A plan on day one.'],
+    ra: ['₹65,000 → ₹412 by the 26th', 'Borrowed ₹5,000', '"King" needs a loan'], rb: ['₹15,000 planned to the rupee', 'Stopped at 92%', 'New spectacles for Appa'] },
+  6: { feature: 'Trips', title: 'Who paid for what?', a: ['A6', 'Gokarna Gang', '"We\'ll settle it back home."'], b: ['B6', 'Coorg Settles in 10 Seconds', 'Every rupee added on the go.'],
+    ra: ['₹11,400 spent · 0 written', '1 group chat explosion', 'A week of silence'], rb: ['₹17,080 spent · all tracked', 'Settled in 10 seconds', 'Nobody left the group'] },
+  7: { feature: 'Responsibilities', title: 'What we owe', a: ['A7', 'The Letter', 'Kavya looked away from the loan.'], b: ['B7', 'Clearing the List', 'Vikram wrote down every rupee he owed.'],
+    ra: ['4 EMIs missed', '₹18,400 penal interest', 'Appa found out from a letter'], rb: ['₹63,000 owed → ₹0', 'Amma\'s loan cleared', 'Priya paid without asking'] },
+  8: { feature: 'Goals', title: 'What we\'re saving for', a: ['A8', 'Next Month, Pakka', 'Saving "whatever is left".'], b: ['B8', 'Rockets', '₹4,000 a month, every month.'],
+    ra: ['₹500 saved in a year', 'Bike still in the window', '"Whatever was left was nothing"'], rb: ['₹2,36,000 saved', 'Fees ready on admission day', '"Go. Build your rockets."'] },
+  9: { feature: 'Savings', title: 'When you need it most', a: ['A9', 'The Rice Tin Bank', 'Cash hidden all over the house.'], b: ['B9', 'Grandpa Goes Digital', 'Every saving in one place.'],
+    ra: ['Found ₹6,500 of ₹25,000', 'Borrowed ₹18,000 at 1 AM', 'Savings she couldn\'t use'], rb: ['₹2,70,000 known in one tap', 'Laptop gifted the same night', 'Placements cleared'] },
+  10: { feature: 'Debts & Lending', title: 'Who owes whom', a: ['A10', 'Next Week, Promise', 'Priya lent without a record.'], b: ['B10', 'Bro, You\'re a Bank', 'Rohan wrote down every ₹500.'],
+    ra: ['₹27,700 lent', '₹0 back', '"How much was it again?"'], rb: ['4 of 4 friends paid back', 'Zero bad loans', '"Everything is fine" — and true'] },
+};

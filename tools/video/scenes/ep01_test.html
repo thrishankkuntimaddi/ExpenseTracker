@@ -1,0 +1,279 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Baloo'; src: url('file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/fonts/Baloo2.ttf'); font-weight: 400 800; }
+  @font-face { font-family: 'Kalam'; src: url('file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/fonts/Kalam-Bold.ttf'); font-weight: 700; }
+  @font-face { font-family: 'Kalam'; src: url('file:///Users/thrishankkuntimaddi/Documents/Content%20Videos/_work/fonts/Kalam-Regular.ttf'); font-weight: 400; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+<script src="lib/engine.js"></script>
+<script src="../../../../../Content Videos/_work/expense_test/voice.js"></script>
+</head>
+<body>
+<svg id="v" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+(async function () {
+const { E, key, ramp, win, clamp, noise, hash, el, set, defs, boil, camera, person, X, POSE, bubble, chip, INK } = K;
+await document.fonts.load('800 60px Baloo'); await document.fonts.load('700 30px Kalam'); await document.fonts.load('400 30px Kalam');
+const W = 1080, H = 1920, svg = document.getElementById('v');
+defs(svg);
+const VO = window.VOICE;               // {l1:{dur,env}, ...}
+const LINES = { l1: 3.9, l2: 8.85, l3: 12.95 };   // start times
+
+// ─── world ──────────────────────────────────────────────────────
+const world = el('g', {}, svg);
+const ink = el('g', { filter: 'url(#boil)' }, world);
+const cam = camera(world, W, H);
+const S = { 'stroke': INK, 'stroke-width': 6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
+
+// wall + floor
+el('rect', { x: -400, y: -300, width: 1880, height: 1600, fill: '#CFE2D2' }, ink);
+el('rect', { x: -400, y: 1020, width: 1880, height: 280, fill: '#BBD4C1' }, ink);
+el('path', { d: 'M -400,1020 L 1480,1020', ...S, 'stroke-width': 4, opacity: 0.5 }, ink);
+el('rect', { x: -400, y: 1300, width: 1880, height: 900, fill: '#A85B4B' }, ink);
+for (let i = 0; i < 7; i++) { const y = 1300 + Math.pow(i / 6, 1.6) * 640; el('path', { d: `M -400,${y} L 1480,${y}`, stroke: '#8E4A3D', 'stroke-width': 3, opacity: 0.6 }, ink); }
+for (let i = -6; i <= 6; i++) el('path', { d: `M ${540 + i * 140},1300 L ${540 + i * 330},1940`, stroke: '#8E4A3D', 'stroke-width': 3, opacity: 0.45 }, ink);
+el('ellipse', { cx: 560, cy: 1420, rx: 420, ry: 50, fill: '#C47A68', opacity: 0.35 }, ink);
+el('path', { d: 'M -400,1300 L 1480,1300', ...S }, ink);
+el('rect', { x: -400, y: 1288, width: 1880, height: 16, fill: '#7E3F33' }, ink);
+
+// tube light
+el('rect', { x: 120, y: 132, width: 260, height: 22, rx: 11, fill: '#FFFDF0', ...S, 'stroke-width': 5 }, ink);
+el('ellipse', { cx: 250, cy: 160, rx: 300, ry: 120, fill: '#FFF7D6', opacity: 0.45, filter: 'url(#soft)' }, world);
+
+// window with grills
+const win_ = el('g', {}, ink);
+el('rect', { x: 700, y: 250, width: 290, height: 380, fill: '#273556', ...S }, win_);
+el('circle', { cx: 900, cy: 340, r: 34, fill: '#F7EFC9', stroke: INK, 'stroke-width': 4 }, win_);
+for (const [x, y] of [[760, 300], [820, 460], [950, 520], [740, 560], [880, 420]]) el('circle', { cx: x, cy: y, r: 4, fill: '#F7EFC9' }, win_);
+for (let i = 1; i < 6; i++) el('path', { d: `M ${700 + i * 48.3},250 L ${700 + i * 48.3},630`, stroke: '#6E9CC4', 'stroke-width': 9 }, win_);
+el('path', { d: 'M 700,440 L 990,440', stroke: '#6E9CC4', 'stroke-width': 9 }, win_);
+el('rect', { x: 700, y: 250, width: 290, height: 380, fill: 'none', ...S, 'stroke-width': 8 }, win_);
+el('rect', { x: 684, y: 630, width: 322, height: 22, fill: '#E6DCC7', ...S, 'stroke-width': 5 }, win_);
+// shelf
+el('rect', { x: 730, y: 780, width: 270, height: 18, fill: '#9A6A45', ...S, 'stroke-width': 5 }, ink);
+[['#C94C3D', 744, 66], ['#3D6FA8', 776, 76], ['#E1B33C', 812, 58], ['#5E8F55', 842, 70]].forEach(([c, x, h]) => el('rect', { x, y: 780 - h, width: 30, height: h, fill: c, ...S, 'stroke-width': 4 }, ink));
+el('path', { d: 'M 900,780 L 906,722 L 946,722 L 952,780 Z', fill: '#D9DDE1', ...S, 'stroke-width': 4 }, ink);   // steel tumbler
+el('rect', { x: 962, y: 736, width: 30, height: 44, rx: 4, fill: '#F2C230', ...S, 'stroke-width': 4 }, ink);   // noodles
+
+// clothesline
+el('path', { d: 'M 360,250 Q 525,300 690,262', fill: 'none', stroke: INK, 'stroke-width': 3 }, ink);
+el('path', { d: 'M 410,268 L 510,286 L 506,430 Q 460,440 412,424 Z', fill: '#E57A5A', ...S, 'stroke-width': 5 }, ink);
+el('path', { d: 'M 418,400 L 504,410', stroke: '#F5E7D8', 'stroke-width': 8 }, ink);
+el('path', { d: 'M 560,286 L 650,274 L 676,312 L 652,322 L 654,410 L 564,414 L 562,326 L 540,316 Z', fill: '#F3F0E4', ...S, 'stroke-width': 5 }, ink);
+
+// calendar
+const cal = el('g', {}, ink);
+el('circle', { cx: 225, cy: 318, r: 6, fill: INK }, cal);
+el('path', { d: 'M 225,318 L 150,352 M 225,318 L 300,352', stroke: INK, 'stroke-width': 3 }, cal);
+el('rect', { x: 100, y: 350, width: 250, height: 300, fill: '#FFFCF3', ...S, 'stroke-width': 5 }, cal);
+el('rect', { x: 100, y: 350, width: 250, height: 54, fill: '#D2463A', ...S, 'stroke-width': 5 }, cal);
+el('text', { x: 225, y: 388, 'text-anchor': 'middle', 'font-family': 'Baloo', 'font-weight': 800, 'font-size': 30, fill: '#FFF', 'letter-spacing': 3, text: 'OCTOBER' }, cal);
+'MTWTFSS'.split('').forEach((d, i) => el('text', { x: 118 + i * 35.7, y: 428, 'text-anchor': 'middle', 'font-family': 'Baloo', 'font-weight': 700, 'font-size': 17, fill: '#9B8F80', text: d }, cal));
+const cellXY = (n) => { const k = n - 1 + 3; return [118 + (k % 7) * 35.7, 462 + Math.floor(k / 7) * 42]; };
+const dayHL = [];
+for (let n = 1; n <= 31; n++) {
+  const [x, y] = cellXY(n);
+  el('text', { x, y: y + 7, 'text-anchor': 'middle', 'font-family': 'Kalam', 'font-weight': 700, 'font-size': 22, fill: n === 20 ? '#C2352B' : '#3B3330', text: n }, cal);
+  if (n < 20) el('path', { d: `M ${x - 11},${y - 9} L ${x + 11},${y + 11} M ${x + 11},${y - 9} L ${x - 11},${y + 11}`, stroke: '#C2352B', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0.75 }, cal);
+  if (n === 20) el('ellipse', { cx: x, cy: y + 1, rx: 19, ry: 17, fill: 'none', stroke: '#C2352B', 'stroke-width': 4, transform: `rotate(-8 ${x} ${y})` }, cal);
+  if (n > 20) dayHL.push(el('ellipse', { cx: x, cy: y + 1, rx: 18, ry: 17, fill: '#F2C230', opacity: 0, 'mix-blend-mode': 'multiply' }, cal));
+}
+
+// ceiling fan
+const fan = el('g', {}, ink);
+el('rect', { x: 534, y: -20, width: 12, height: 120, fill: '#E6E1D4', ...S, 'stroke-width': 4 }, fan);
+const blades = el('g', {}, fan);
+el('ellipse', { cx: 540, cy: 112, rx: 260, ry: 26, fill: '#FFFFFF', opacity: 0.18 }, fan);
+el('ellipse', { cx: 540, cy: 108, rx: 40, ry: 20, fill: '#E6E1D4', ...S, 'stroke-width': 5 }, fan);
+function drawFan(t) {
+  blades.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const a = t * 9 + (i * Math.PI * 2) / 3, c = Math.cos(a), s = Math.sin(a);
+    const tip = [540 + c * 250, 110 + s * 26], w = 30;
+    const px = -s * w, py = c * w * 0.12;
+    el('path', { d: `M 540,110 L ${tip[0] + px},${tip[1] + py} Q ${tip[0] + c * 16},${tip[1] + s * 2} ${tip[0] - px},${tip[1] - py} Z`, fill: '#D8D2C4', stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round', opacity: s < 0 ? 0.85 : 1 }, blades);
+  }
+}
+
+// bed (green steel cot) — back part
+const bed = el('g', {}, ink);
+el('rect', { x: 50, y: 1130, width: 980, height: 60, rx: 22, fill: '#F3EBDD', ...S }, bed);
+el('path', { d: 'M 70,1140 Q 60,1100 110,1098 L 280,1102 Q 320,1108 310,1150 Q 300,1180 260,1176 L 100,1176 Q 66,1176 70,1140 Z', fill: '#FBF7EE', ...S, 'stroke-width': 5 }, bed);
+const blanket = el('path', { d: 'M 330,1150 L 1030,1146 L 1036,1300 L 320,1300 Z', fill: '#3F6EA8', ...S, 'stroke-width': 5 }, bed);
+for (let i = 0; i < 9; i++) el('path', { d: `M ${360 + i * 76},1150 L ${356 + i * 76},1300`, stroke: '#C9524A', 'stroke-width': 9, opacity: 0.85 }, bed);
+for (let i = 0; i < 3; i++) el('path', { d: `M 324,${1180 + i * 40} L 1034,${1176 + i * 40}`, stroke: '#C9524A', 'stroke-width': 7, opacity: 0.7 }, bed);
+el('rect', { x: 36, y: 1186, width: 1010, height: 26, rx: 6, fill: '#3E7A5C', ...S, 'stroke-width': 5 }, bed);
+for (const x of [60, 1010]) el('rect', { x: x - 12, y: 1206, width: 24, height: 330, rx: 6, fill: '#3E7A5C', ...S, 'stroke-width': 5 }, bed);
+// steel trunk under bed
+el('rect', { x: 690, y: 1360, width: 290, height: 150, rx: 8, fill: '#9BA3AA', ...S, 'stroke-width': 5 }, bed);
+el('path', { d: 'M 690,1400 L 980,1400 M 690,1470 L 980,1470', stroke: '#6F777E', 'stroke-width': 5 }, bed);
+el('rect', { x: 818, y: 1384, width: 34, height: 30, rx: 4, fill: '#C9A55A', stroke: INK, 'stroke-width': 4 }, bed);
+
+// Rohan
+const rohan = person(ink, { id: 'rohan', skin: '#C98B62', hair: '#2A1F1B', top: '#E39B3A', topDark: '#C97F24', bottom: '#3D5878', shoe: '#4A3328', shoeStrap: '#2E5E8C' });
+
+// bucket in front
+const bucket = el('g', {}, ink);
+el('path', { d: 'M 120,1600 L 140,1760 Q 200,1784 262,1760 L 282,1600 Z', fill: '#2F86C9', ...S }, bucket);
+el('ellipse', { cx: 201, cy: 1600, rx: 81, ry: 20, fill: '#1F5F92', ...S, 'stroke-width': 5 }, bucket);
+el('path', { d: 'M 122,1604 Q 200,1500 280,1604', fill: 'none', stroke: INK, 'stroke-width': 5 }, bucket);
+el('path', { d: 'M 214,1596 L 222,1546 L 262,1550 L 258,1598', fill: '#E8573F', ...S, 'stroke-width': 4 }, bucket);
+
+// light + grade
+el('rect', { x: -400, y: -300, width: 1880, height: 2400, fill: '#FFB347', opacity: 0.06, 'pointer-events': 'none' }, world);
+
+// ─── screen-space layer ───────────────────────────────────────
+const ui = el('g', {}, svg);
+el('rect', { width: W, height: H, fill: 'url(#vig)' }, svg);
+el('rect', { width: W, height: H, filter: 'url(#grain)', opacity: 0.55 }, svg);
+el('rect', { width: W, height: H, filter: 'url(#fibre)', opacity: 0.35 }, svg);
+const fade = el('rect', { width: W, height: H, fill: '#120C08' }, svg);
+
+const chipEp = chip(ui, { text: 'EP 01 · THE 20TH', bg: '#F2C230', fg: '#1F1A17', size: 30 });
+const chipPlace = chip(ui, { text: 'BOYS HOSTEL · ROOM 214', size: 30 });
+const chipTime = chip(ui, { text: 'OCT 20 · 9:40 PM', size: 30 });
+const chipBal = chip(ui, { text: 'BALANCE  ₹340', bg: '#FFF4EE', fg: '#C2352B', stroke: '#C2352B', size: 34 });
+
+// phone banner (heads-up notification)
+const banner = el('g', { filter: 'url(#boilS)' }, ui);
+el('rect', { x: -440, y: -95, width: 880, height: 190, rx: 40, fill: '#FFFDF8', stroke: INK, 'stroke-width': 6 }, banner);
+el('circle', { cx: -352, cy: -18, r: 42, fill: '#2C5DA8', stroke: INK, 'stroke-width': 5 }, banner);
+el('text', { x: -352, y: -4, 'text-anchor': 'middle', 'font-family': 'Baloo', 'font-weight': 800, 'font-size': 40, fill: '#fff', text: '₹' }, banner);
+el('text', { x: -290, y: -38, 'font-family': 'Baloo', 'font-weight': 700, 'font-size': 30, fill: '#8A8076', text: 'BANK SMS · now' }, banner);
+el('text', { x: -290, y: 10, 'font-family': 'Baloo', 'font-weight': 700, 'font-size': 38, fill: '#1F1A17', text: 'A/c XX4821 debited ₹180.00' }, banner);
+el('text', { x: -290, y: 60, 'font-family': 'Baloo', 'font-weight': 800, 'font-size': 42, fill: '#1F1A17' }, banner).innerHTML = 'Avl Bal: <tspan fill="#C2352B">₹340.00</tspan>';
+
+// receipts
+const RECEIPTS = [['Chai × 14', '₹280'], ['Biryani', '₹249'], ['Movie', '₹180'], ['Recharge', '₹299'], ['Momos', '₹120'], ['Auto ×3', '₹150'], ['Maggi × 6', '₹84']];
+const RPOS = [[250, 470, -8], [800, 430, 7], [190, 690, 5], [860, 650, -6], [270, 900, -4], [830, 880, 9], [540, 330, -3]];
+const receipts = RECEIPTS.map(([a, b], i) => {
+  const g = el('g', { filter: 'url(#boilS)' }, ui);
+  let d = 'M -175,-52 L 175,-52 L 175,40';
+  for (let k = 0; k <= 14; k++) d += ` L ${175 - k * 25},${k % 2 ? 54 : 40}`;
+  el('path', { d: d + ' Z', fill: '#FFFDF5', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, g);
+  el('text', { x: -150, y: 10, 'font-family': 'Kalam', 'font-weight': 700, 'font-size': a.length > 12 ? 30 : 38, fill: '#2A2220', text: a }, g);
+  el('text', { x: 152, y: 12, 'text-anchor': 'end', 'font-family': 'Baloo', 'font-weight': 800, 'font-size': 44, fill: '#C2352B', text: b }, g);
+  return g;
+});
+const stamp = el('g', {}, ui);
+el('rect', { x: -170, y: -50, width: 340, height: 100, rx: 14, fill: 'none', stroke: '#C2352B', 'stroke-width': 8 }, stamp);
+el('text', { x: 0, y: 18, 'text-anchor': 'middle', 'font-family': 'Baloo', 'font-weight': 800, 'font-size': 54, fill: '#C2352B', 'letter-spacing': 2, text: '+ 31 MORE' }, stamp);
+
+// bubbles: word timings from the voice line (phrase windows measured from the render)
+const words = (str, t0, t1, hl = {}) => {
+  const ws = str.split(' '); const n = ws.reduce((s, w) => s + (w === '|' ? 0 : w.length + 1), 0); let acc = 0;
+  return ws.map((w) => { if (w === '|') return { br: true }; const o = { w, t: t0 + (acc / n) * (t1 - t0), hl: hl[w] }; acc += w.length + 1; return o; });
+};
+const L1 = LINES.l1, L2 = LINES.l2, L3 = LINES.l3;
+const b1 = bubble(ui, { words: words("It's only | the 20th.", L1 + 0.08, L1 + 0.9, { '20th.': '#C2352B' }) });
+const b2 = bubble(ui, { words: words('How do I have | ₹340 left?!', L1 + 1.9, L1 + 4.2, { '₹340': '#C2352B' }) });
+const b3 = bubble(ui, { words: words("I didn't even | buy anything!", L2 + 0.05, L2 + 1.3), size: 70 });
+const b4 = bubble(ui, { words: words('Eleven more days.', L3 + 0.08, L3 + 0.9), size: 58 });
+const b5 = bubble(ui, { words: words('Eleven.', L3 + 1.4, L3 + 1.7), size: 58 });
+
+const env = (k, t) => { const v = VO[k]; const i = Math.floor((t - LINES[k]) * 60); return i >= 0 && i < v.env.length ? v.env[i] : 0; };
+const talk = (t) => Math.max(env('l1', t), env('l2', t), env('l3', t));
+
+// ─── expressions + timeline ───────────────────────────────────
+const calm = X({ lid: 0.22, lookY: 0.75, lookX: 0.15, mc: 0.7, mw: 22 });
+const notice = X({ lid: 0, browY: -6, lookY: 0.8, mc: 0, mw: 14, mo: 0.04 });
+const shock = X({ eyeS: 1.34, pup: 0.5, lid: 0, browY: -24, browIn: 4, mc: -0.3, mw: 30, mo: 0.95, spike: 1, lines: 1, sweat: 1 });
+const worried = X({ browY: -12, browIn: 11, eyeS: 1.1, pup: 0.85, lid: 0, mc: -0.5, mw: 26, sweat: 1, spike: 0.3 });
+const frustr = X({ browY: -2, browIn: -11, eyeS: 1.06, lid: 0.04, mc: -0.45, mw: 30, sweat: 0.6 });
+const sheep = X({ browY: -6, browIn: 13, lid: 0.3, lookX: -0.5, lookY: -0.1, mc: -0.25, mw: 16, blush: 0.9, sweat: 0.9 });
+const defeat = X({ browY: 2, browIn: 14, lid: 0.55, lookY: 0.5, mc: -0.6, mw: 20 });
+const asleep = X({ browY: 4, browIn: 10, lid: 1, mc: -0.5, mw: 18 });
+
+const T_SHOCK = 3.3, T_RC = 10.55, T_PAN = 12.6, T_FLOP = 14.75, DUR = 17.4;
+const exprK = [[0, calm], [2.55, calm], [2.95, notice, E.out], [T_SHOCK, notice], [T_SHOCK + 0.12, shock, E.snap], [3.85, shock],
+  [4.2, worried, E.out], [8.6, worried], [8.85, frustr, E.out], [10.5, frustr], [11.0, X({ ...frustr, lookX: -0.8, lookY: -0.3 })],
+  [11.7, sheep, E.out], [12.5, sheep], [13.2, defeat], [14.6, defeat], [15.2, asleep]];
+const lookK = [[10.7, 0], [11.0, -0.8], [11.35, 0.8], [11.7, -0.6], [12.05, 0.7], [12.3, 0]];
+const poseK = [[0, POSE.phone], [2.9, POSE.phone], [3.25, POSE.phone], [T_SHOCK + 0.12, POSE.phoneUp, E.snap], [8.55, POSE.phoneUp],
+  [8.95, POSE.throwUp, E.back], [10.45, POSE.throwUp], [11.1, POSE.limp], [11.6, POSE.scratch, E.out], [12.9, POSE.scratch], [13.6, POSE.limp], [T_FLOP, POSE.limp]];
+const camK = [[0, { x: 540, y: 1030, z: 1.32, r: 0 }], [2.5, { x: 540, y: 1000, z: 1.38, r: 0 }, E.lin], [3.25, { x: 540, y: 930, z: 1.62, r: 0 }, E.io],
+  [T_SHOCK + 0.1, { x: 540, y: 890, z: 1.74, r: -0.4 }, E.snap], [4.2, { x: 540, y: 910, z: 1.62, r: 0 }], [8.6, { x: 540, y: 930, z: 1.5, r: 0 }],
+  [9.1, { x: 540, y: 840, z: 1.22, r: 0 }, E.out], [10.6, { x: 540, y: 870, z: 1.26, r: 0 }], [12.3, { x: 540, y: 910, z: 1.36, r: 0 }],
+  [T_PAN + 0.7, { x: 200, y: 490, z: 2.5, r: 0 }, E.io], [14.15, { x: 200, y: 490, z: 2.56, r: 0 }, E.lin], [14.85, { x: 430, y: 1040, z: 1.42, r: 0 }, E.io],
+  [DUR, { x: 420, y: 1050, z: 1.38, r: 0 }, E.lin]];
+const leanK = [[0, 0], [2.9, 0], [3.3, 4], [T_SHOCK + 0.12, -3, E.snap], [4.2, 0]];
+// the flop: the whole body (legs too) swings back onto the mattress, head on the pillow
+const bodyK = [[0, { x: 540, y: 1240, rot: 0 }], [T_FLOP, { x: 540, y: 1240, rot: 0 }], [T_FLOP + 0.18, { x: 548, y: 1200, rot: -14 }, E.out], [T_FLOP + 0.62, { x: 600, y: 1022, rot: -90 }, E.back]];
+const blinks = [1.1, 4.6, 7.2, 9.7, 12.2, 13.9];
+
+function setTime(t) {
+  boil(t);
+  drawFan(t);
+  const c = key(t, camK);
+  if (t > T_SHOCK && t < T_SHOCK + 0.28) { const k = Math.pow(1 - (t - T_SHOCK) / 0.28, 2); c.x += (noise(t * 30) - 0.5) * 6 * k; c.y += (noise(t * 30 + 9) - 0.5) * 6 * k; }
+  cam.apply(c);
+  const e = Object.assign({}, key(t, exprK));
+  if (t > 10.65 && t < 12.4) e.lookX = key(t, lookK);
+  const bl = blinks.reduce((m, b) => Math.max(m, 1 - Math.abs(t - b) / 0.075), 0);
+  const tk = talk(t);
+  const breathe = 1 + Math.sin(t * 2.3) * 0.008;
+  const phoneShake = t > 2.4 && t < 2.95 ? 1 : 0;
+  const pose = key(t, poseK);
+  const lean = key(t, leanK);
+  const hand = pose.r.h;
+  rohan.update({
+    ...key(t, bodyK), sc: 1, lean, slump: 0, headTilt: key(t, [[0, 3], [2.9, 3], [3.3, 0], [8.8, -2], [10.5, 4], [11.7, -8], [13.0, 6]]) + Math.sin(t * 1.7) * 0.8,
+    headDY: key(t, [[0, 6], [2.9, 6], [3.3, -4], [T_SHOCK + 0.12, -22, E.snap], [4.0, -6], [11.7, 4]]), breathe,
+    arms: pose, expr: e, talk: tk, blink: bl,
+    phone: Object.assign({ on: 1, shake: phoneShake, t, glow: t > 2.4 && t < 4.5 ? 1 : 0.3, alert: t > 2.4 && t < 8.6, s: 1 },
+      t >= 8.8 && t < 11.3 ? { x: hand[0] - 6, y: hand[1] - 70, r: 14 }
+      : t >= 11.3 ? { x: pose.l.h[0] + 10, y: pose.l.h[1] - 50, r: -18 }
+      : { x: (pose.l.h[0] + hand[0]) / 2, y: Math.min(pose.l.h[1], hand[1]) - 10, r: 0 }),
+  });
+
+  // calendar highlight during "eleven more days"
+  dayHL.forEach((d, i) => d.setAttribute('opacity', ramp(t, L3 + 0.05 + i * 0.075, L3 + 0.15 + i * 0.075, E.out) * 0.85));
+
+  // ui
+  set(fade, { opacity: 1 - ramp(t, 0, 0.45, E.out) + ramp(t, DUR - 0.6, DUR, E.in) });
+  chipEp.update(150 + 70, 150, win(t, 0.3, 3.2, 0.35, 0.3));
+  chipPlace.update(540, 150 + 72, win(t, 0.45, 3.2, 0.35, 0.3));
+  chipTime.update(540, 1500, win(t, 0.6, 3.0, 0.35, 0.3));
+  if (t < 13.6) chipBal.setText('BALANCE  ₹340'); else chipBal.setText('DAYS TILL MONEY FROM HOME:  11');
+  chipBal.update(540, 190, Math.max(win(t, 3.55, 10.4, 0.2, 0.3), win(t, 13.7, DUR, 0.3, 0.1)), 1 + 0.06 * Math.max(0, 1 - Math.abs(t - 3.65) / 0.15));
+
+  const bp = win(t, 2.45, 4.0, 0.28, 0.3);
+  set(banner, { transform: `translate(540,${-140 + bp * 520}) rotate(${(1 - bp) * -2})`, opacity: clamp(bp * 2) });
+
+  // speech bubbles, anchored above Rohan's head on screen
+  const mouthW = rohan.headWorld(0, 70), [mx, my] = cam.toScreen(...mouthW);
+  const headTop = cam.toScreen(...rohan.headWorld(0, -130));
+  const place = (b, t0, t1, dx = 0, tail = [mx, my], tilt = -1.5, at = null) => {
+    const p = win(t, t0, t1, 0.22, 0.2);
+    const pe = t < t0 + 0.22 ? E.back(clamp((t - t0) / 0.22)) : p;
+    const [bx, by] = at || [clamp(headTop[0] + dx, b.w / 2 + 40, W - b.w / 2 - 40), Math.max(headTop[1] - b.h / 2 - 150, b.h / 2 + 300)];
+    b.update(t, bx, by, tail, pe, tilt);
+  };
+  place(b1, L1, L1 + 1.75, -40);
+  place(b2, L1 + 1.85, L1 + 4.85, 30, [mx, my], 1.2);
+  place(b3, L2 - 0.02, L2 + 1.65, 0, [mx, my], -2);
+  // during the calendar pan Rohan is off-screen: tail points down-right toward him
+  const pan = cam.toScreen(540, 900);
+  place(b4, L3, L3 + 1.3, 0, [980, 1900], -1, [560, 1560]);
+  place(b5, L3 + 1.36, L3 + 2.5, -60, [mx, my], 2);
+
+  receipts.forEach((g, i) => {
+    const t0 = T_RC + i * 0.2, p = ramp(t, t0, t0 + 0.38, E.back), out = ramp(t, 12.45 + i * 0.03, 12.85 + i * 0.03, E.in);
+    const [x, y, r] = RPOS[i];
+    const fl = Math.sin(t * 2.2 + i) * 6;
+    set(g, { opacity: clamp(p * 2) * (1 - out), transform: `translate(${x + (1 - p) * (540 - x) * 0.6},${y + fl + (1 - p) * 160 - out * 120}) rotate(${r * p + (1 - p) * 40}) scale(${0.4 + 0.6 * p})` });
+  });
+  const sp = ramp(t, 12.0, 12.15, E.snap), so = ramp(t, 12.5, 12.8, E.in);
+  set(stamp, { opacity: sp * (1 - so), transform: `translate(540,1330) rotate(-9) scale(${2.2 - 1.2 * sp})` });
+}
+
+window.scene = { duration: DUR, setTime, ready: true };
+setTime(0);
+})();
+</script>
+</body>
+</html>
