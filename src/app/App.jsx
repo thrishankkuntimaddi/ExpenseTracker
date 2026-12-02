@@ -77,6 +77,8 @@ import DeviceLimitScreen from '../security/DeviceLimitScreen';
 import SecurityBanners from '../security/SecurityBanners';
 import { useSecurityEvents } from '../security/events';
 import { pendingInvite } from '../features/trips/invite';
+import { pendingBudgetInvite } from '../features/budget/sharedInvite';
+import { useSharedBudgets } from '../hooks/useSharedBudgets';
 import { markQuickBoot } from './quickBoot';
 import TourHost from '../tour/TourHost';
 import { LiveGate } from '../components/LiveLayer';
@@ -139,6 +141,9 @@ function AuthenticatedApp({ user, signOut, deleteAccount, reauthenticate, finish
     patchSettings,
     restoreDeletedItem, permanentlyDeleteRecentlyDeletedItem, emptyTrash,
   } = isDemo ? demoData : liveData;
+
+  // Budgets shared with a partner or family: only this person's totals are shared
+  const sharedBudgets = useSharedBudgets({ uid, user, loaded, transactions, settings, currency: liveData.currency, reportError });
 
   // The language chosen on any device (settings.lang) — applied here too
   useEffect(() => { if (settings?.lang) setLang(settings.lang); }, [settings?.lang]);
@@ -265,6 +270,13 @@ function AuthenticatedApp({ user, signOut, deleteAccount, reauthenticate, finish
 
   // Opened from a trip invite link: go to Trips, which asks "which one are you?"
   useEffect(() => { if (pendingInvite()) goTo('trips'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // A shared budget invite: Budget asks "Join …?"
+  useEffect(() => { if (!pendingInvite() && pendingBudgetInvite()) goTo('budget'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const h = () => goTo('budget');
+    window.addEventListener('et:budget-invite', h);
+    return () => window.removeEventListener('et:budget-invite', h);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // An invite link opened the app while it was running → Trips asks "which one are you?"
   useEffect(() => {
     const h = () => goTo('trips');
@@ -275,7 +287,7 @@ function AuthenticatedApp({ user, signOut, deleteAccount, reauthenticate, finish
   // The app tour, once per device: a new account gets the whole tour; an
   // account that already has entries just hears that the guides exist.
   useEffect(() => {
-    if (!loaded || tourSeen() || pendingInvite()) return undefined;
+    if (!loaded || tourSeen() || pendingInvite() || pendingBudgetInvite()) return undefined;
     const t = setTimeout(() => {
       if (transactions.length + income.length === 0) startTour('app');
       else { markTourSeen(); setToastMsg({ text: tr("New: tap ? at the top of any page for a quick guide") }); }
@@ -391,7 +403,7 @@ function AuthenticatedApp({ user, signOut, deleteAccount, reauthenticate, finish
     isStandalone, canInstallNative, onTriggerInstall: triggerInstall,
     selectedPeriod, onPeriodChange: setSelectedPeriod,
     theme, themePref, onThemePrefChange: setThemePref, user, devices, securityEvents, drive,
-    recurring, onPatchSettings: patchSettings, onLearnCategory: learnCategory, reportError,
+    recurring, onPatchSettings: patchSettings, onLearnCategory: learnCategory, reportError, sharedBudgets,
   };
 
   const tabColors = PAGE_COLOR[theme === 'monoflow' ? 'dark' : 'light'];

@@ -150,6 +150,12 @@ All data is private to your account: `firestore.rules` only lets a signed-in use
 - **Festivals & occasions**: a limit for Diwali, a wedding, Sankranti … counting the spending in those days, not everyday essentials
 - **Money plan** — a health check built from your real entries: essentials (keep under 40% of income), lifestyle (under 20%), EMIs & loans (under 30%), investments (aim for 20%+) and what's left over, each with a plain verdict; plus how many months your savings would carry you (an emergency fund of six months). The monthly report carries the same check
 
+### 👫 Shared budget (couples, families)
+- **Budget → Shared budget**: one monthly limit for the home — all spending, or only the categories you pick (groceries, bills …). Invite with a link (`/join?budget=…`, up to 8 people); everyone keeps adding on their own phone
+- See what's left for everyone, who spent what, and where it went by category; the creator edits or deletes it, others can leave
+- **Private by design**: each phone shares only its month's total and per-category totals (`shared_budgets/{id}/spend/{month}_{uid}`), never entries, names or notes — enforced by `firestore.rules`
+- Bills also spots **payments you make by hand every month** (rent, a SIP, Netflix) and offers to add each as a bill in one tap
+
 ### 🧮 Planner
 - **Retirement**: what you'll need at retirement for today's lifestyle (inflation-adjusted, paid out monthly until your plan-until age), and the monthly SIP to get there
 - **FIRE**: your FIRE number (25× — the 4% rule — and a safer 30×), what you'd have by then with a rising salary, the earliest age you could stop, and how long the money lasts
@@ -686,7 +692,7 @@ shared_trips/{tripId}               ← { name, currency?, startDate, endDate?, 
 - [x] **Accounts with real balances**, **Goals** with item plans, **Kept with me** (4.5–4.7)
 - [ ] **Play Store** release — waits for the developer account and payments setup
 - [ ] Notarised Mac build
-- [ ] Shared budgets for couples and families
+- [x] **Shared budgets** for couples and families — only monthly totals are shared, never entries
 
 ---
 

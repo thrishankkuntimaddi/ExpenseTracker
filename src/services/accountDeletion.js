@@ -1,6 +1,8 @@
 // ─── Account deletion: everything outside users/{uid} ─────────────
 // "Delete account" removes the person's data everywhere it lives, not just
 // their own ledger (deleteAllUserData):
+//   • shared budgets — ones they created are deleted, ones they joined are
+//     left (their monthly totals go with them)
 //   • shared trips they created — the trip, its rows, settlements and the
 //     public invite preview (shared_trips/{id}/**, trip_invites/{id})
 //   • shared trips they joined — their account, name and photo are taken off
@@ -15,6 +17,7 @@
 import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, where, updateDoc, setDoc, arrayUnion, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 import { SHARED_TRIPS, deleteSharedTrip } from './sharedTrips';
+import { SHARED_BUDGETS, deleteSharedBudget, leaveSharedBudget } from './sharedBudgets';
 import { codeFor } from '../utils/supporter';
 import { setCaptureEnabled } from '../native/paymentCapture';
 
@@ -49,6 +52,13 @@ export async function deleteAccountFootprint(uid) {
       const t = d.data();
       if (t.ownerUid === uid) await deleteSharedTrip(d.id);
       else await leaveSharedTrip(d.id, uid, t);
+    }
+  });
+  await step('shared budgets', async () => {
+    const snap = await getDocs(query(collection(db, SHARED_BUDGETS), where('memberUids', 'array-contains', uid)));
+    for (const d of snap.docs) {
+      if (d.data().ownerUid === uid) await deleteSharedBudget(d.id);
+      else await leaveSharedBudget(d.id, uid);
     }
   });
   await step('invite code', async () => {

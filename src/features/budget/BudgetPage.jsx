@@ -13,6 +13,7 @@ import { CategoryIcon } from '../../components/CategoryPicker';
 import BudgetEditorModal from '../plan/BudgetEditorModal';
 import MoneyPlanCard from './MoneyPlanCard';
 import EventsCard from './EventsCard';
+import SharedBudgetSection from './SharedBudgetCard';
 import { computeBudgetStatus, suggestBudget, monthPlan, DEDUCTION_PRESETS } from '../../utils/budget';
 import { categoryTotals, categoryColor, EMPTY_RULES } from '../../utils/categories';
 import { formatAmount, localMonthKey } from '../../utils/dateHelpers';
@@ -30,7 +31,7 @@ const STATUS_COLOR = { ok: 'var(--income)', pace: 'var(--lent)', warn: 'var(--wa
 const STATUS_TEXT = { ok: 'On track', pace: 'Spending too fast', warn: 'Nearly spent', over: 'Over budget' };
 const round = (n) => formatAmount(Math.round(n));
 
-export default function BudgetPage({ transactions = [], income = [], settings, onPatchSettings, theme, recurring, selectedPeriod }) {
+export default function BudgetPage({ transactions = [], income = [], settings, onPatchSettings, theme, recurring, selectedPeriod, sharedBudgets }) {
   const shell = useShell();
   const [editing, setEditing] = useState(false);
   const rules = settings?.categoryRules ?? EMPTY_RULES;
@@ -173,6 +174,9 @@ export default function BudgetPage({ transactions = [], income = [], settings, o
             </div>
           </>
         )}
+
+        {/* ── Shared with a partner or family ── */}
+        <SharedBudgetSection shared={sharedBudgets} monthKey={monthKey} />
 
         {/* ── Festivals & occasions ── */}
         <SectionHeading id="budget-events-heading" title={tr("Festivals & occasions")} hint={tr("a limit for a few days")} />

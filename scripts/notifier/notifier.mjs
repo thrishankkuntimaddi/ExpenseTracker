@@ -432,7 +432,7 @@ async function hasData(ref) {
   return (await ref.listCollections()).length > 0;
 }
 
-/** What an account leaves outside users/{uid}: shared trips, invite code, referral. */
+/** What an account leaves outside users/{uid}: shared trips and budgets, invite code, referral. */
 async function removeEverywhere(uid) {
   const trips = await db.collection('shared_trips').where('memberUids', 'array-contains', uid).get();
   for (const d of trips.docs) {
@@ -450,6 +450,14 @@ async function removeEverywhere(uid) {
         ...(memberId ? { retiredMembers: FieldValue.arrayUnion(memberId) } : {}),
       });
     }
+  }
+  // Shared budgets: delete the ones they made; leave the others (their totals go too)
+  const budgets = await db.collection('shared_budgets').where('memberUids', 'array-contains', uid).get();
+  for (const d of budgets.docs) {
+    if (d.data().ownerUid === uid) { await db.recursiveDelete(d.ref); continue; }
+    const mine = await d.ref.collection('spend').where('uid', '==', uid).get();
+    await Promise.all(mine.docs.map((s) => s.ref.delete()));
+    await d.ref.update({ memberUids: FieldValue.arrayRemove(uid), [`people.${uid}`]: FieldValue.delete() });
   }
   const codes = await db.collection('referral_codes').where('uid', '==', uid).get();
   await Promise.all(codes.docs.map((c) => c.ref.delete()));

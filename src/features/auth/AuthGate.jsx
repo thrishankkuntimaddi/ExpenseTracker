@@ -8,12 +8,14 @@ import { googleSignInAvailable } from '../../native/googleSignIn';
 import { isNative } from '../../native';
 import { DOWNLOADS_URL } from '../../config/sites';
 import { captureInviteFromUrl } from '../trips/invite';
+import { captureBudgetInviteFromUrl } from '../budget/sharedInvite';
 import OpenInAppBanner from './OpenInAppBanner';
 import { demoOn, startDemo, endDemo, afterDemo, DEMO_USER } from '../../demo/demo';
 
 import { t as tr } from '../../i18n';
 // A trip invite link (?trip=…) is kept until the person has signed in
 const inviteAtStart = captureInviteFromUrl();   // trip id from an invite link, or null
+captureBudgetInviteFromUrl();                     // a shared budget link (?budget=…): kept for Budget
 
 /* Shown when the bundle was built without VITE_FIREBASE_* — better than a stuck splash */
 function SetupRequired() {

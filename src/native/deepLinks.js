@@ -12,10 +12,18 @@
 import { App as CapApp } from '@capacitor/app';
 import { isNative, platform } from './index';
 import { parseInvite, rememberInvite } from '../features/trips/invite';
+import { rememberBudgetInvite } from '../features/budget/sharedInvite';
 
 export const ANDROID_PACKAGE = 'com.thrishank.expensetracker';
 
 function handle(url) {
+  // A shared budget: …/join?budget=<id>
+  const budget = String(url ?? '').match(/[?&]budget=([A-Za-z0-9]{16,40})/)?.[1];
+  if (budget) {
+    rememberBudgetInvite(budget);
+    window.dispatchEvent(new CustomEvent('et:budget-invite', { detail: budget }));
+    return;
+  }
   const id = parseInvite(url ?? '');
   if (!id) return;
   rememberInvite(id);
