@@ -11,7 +11,9 @@ import { useShell } from '../../app/shellContext';
 import { readStatementFile, PasswordNeeded } from '../../utils/statementFiles';
 import { linesToItems, itemsToRecords, summarise } from '../../utils/statementParse';
 import { CATEGORIES, EMPTY_RULES } from '../../utils/categories';
-import { formatMoneyCompact } from '../../utils/money';
+import { formatMoneyCompact, getDisplayCurrency } from '../../utils/money';
+import { openAccounts, defaultAccountId, cashAccountId, accountByLast4, accountLabel } from '../../utils/accounts';
+import AccountPicker from '../../components/AccountPicker';
 import { bulkImport } from '../../services/firestore';
 import { t as tr } from '../../i18n';
 
@@ -30,11 +32,18 @@ export default function StatementImport({ transactions = [], income = [], settin
   const [items, setItems] = useState(() => (preset ? linesToItems(preset.lines, { transactions, income, rules, source: 'bank' }) : []));
   const [showDupes, setShowDupes] = useState(false);
   const [saved, setSaved] = useState(null);
+  // Which of your accounts the statement is for: found from its "A/c No …3889" when it says, else your default
+  const [accountId, setAccountId] = useState(() => preset?.accountId ?? defaultAccountId(settings));
+  const [foundAccount, setFoundAccount] = useState(false);
+  const banks = openAccounts(settings).filter((a) => a.kind !== 'cash');
 
   async function read(f, pw) {
     setStep('reading'); setError('');
     try {
-      const { lines } = await readStatementFile(f, pw);
+      const { lines, last4 } = await readStatementFile(f, pw);
+      const match = last4 ? accountByLast4(settings, last4) : null;
+      if (match) setAccountId(match);
+      setFoundAccount(!!match);
       if (!lines.length) { setError(tr('Couldn’t find transactions in this file. Try the CSV or Excel download from your bank’s website.')); setStep('pick'); return; }
       setItems(linesToItems(lines, { transactions, income, rules }));
       setStep('review');
@@ -52,7 +61,7 @@ export default function StatementImport({ transactions = [], income = [], settin
 
   async function save() {
     setStep('saving');
-    const records = itemsToRecords(items);
+    const records = itemsToRecords(items, { accountId: settings?.accounts?.length ? accountId : null, cashId: cashAccountId(settings), currency: getDisplayCurrency() });
     try {
       if (shell?.user?.uid && !shell.user.isDemo) await bulkImport(shell.user.uid, records);
       else { for (const t of records.transactions) await onAddTransaction?.(t); for (const i of records.income) await onAddIncome?.(i); }
@@ -104,6 +113,12 @@ export default function StatementImport({ transactions = [], income = [], settin
 
       {step === 'review' && (
         <>
+          {settings?.accounts?.length > 0 && banks.length > 0 && (
+            <div>
+              <AccountPicker id="stmt-account" label="Statement of" value={accountId} onChange={(id) => { setAccountId(id); setFoundAccount(false); }} kinds={['bank', 'card']} settings={settings} />
+              {foundAccount && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{`${tr('Found from the account number on the statement')} · ${accountLabel(banks.find((a) => a.id === accountId) ?? {})}`}</div>}
+            </div>
+          )}
           <div id="stmt-summary" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 12.5, color: 'var(--text-secondary)' }}>
             <span><strong style={{ color: 'var(--expense)' }}>{money(sum.out)}</strong> {tr('spent')}</span>
             {sum.cash > 0 && <span><strong style={{ color: 'var(--lent)' }}>{money(sum.cash)}</strong> {tr('cash taken out')}</span>}

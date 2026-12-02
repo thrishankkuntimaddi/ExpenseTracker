@@ -126,6 +126,20 @@ export function rowsToLines(rows) {
   return { lines, header: true };
 }
 
+/**
+ * The account a statement is for, from the text above its table:
+ * "Account Number : XXXXXXXX3889", "A/c No. 50100123453889", "Account No 1234 5678 9012".
+ * → the last 4 digits, or null. Only the header area is read (`texts`: lines
+ * or rows, first ~40), so a narration's account number can't be mistaken for it.
+ */
+export function findAccountDigits(texts) {
+  const head = (texts ?? []).slice(0, 40).map((t) => (Array.isArray(t) ? t.join(' ') : String(t ?? ''))).join('\n');
+  const m = head.match(/\b(?:a\/?c|acct|account)\.?\s*(?:no|num|number|#)?\.?\s*[:-]?\s*((?:[x*•\d][\s-]?){6,24})/i);
+  if (!m) return null;
+  const digits = m[1].replace(/\D/g, '');
+  return digits.length >= 4 ? digits.slice(-4) : null;
+}
+
 /* ── Narrations → names ─────────────────────────────────────────── */
 const SMALL = new Set(['of', 'and', 'the', 'for', 'to', 'in', 'pvt', 'ltd']);
 export const titleCase = (s) => s.toLowerCase().replace(/\b[a-z]/g, (ch) => ch.toUpperCase())
@@ -192,14 +206,22 @@ export function linesToItems(lines, { transactions = [], income = [], rules = {}
   });
 }
 
-/** Ready-to-save records for the chosen items: { transactions, income } */
-export function itemsToRecords(items) {
+/**
+ * Ready-to-save records for the chosen items: { transactions, income }.
+ * `account`: { accountId, cashId, currency } — the account the statement is
+ * for (every entry lands on it; a cash withdrawal moves money from it to
+ * cashId) and the currency it is in. No createdAt on purpose: the balance set
+ * from the bank app already includes these payments, so an entry dated before
+ * it must not move it again (utils/accounts.js).
+ */
+export function itemsToRecords(items, { accountId, cashId, currency } = {}) {
   const transactions = [], income = [];
+  const acct = accountId ? { accountId } : {};
   for (const it of items) {
     if (!it.include) continue;
-    const base = { id: it.id, name: it.name, amount: it.amount, date: it.date, month: it.dateKey.slice(0, 7), source: 'statement', note: it.narration.slice(0, 200) };
+    const base = { id: it.id, name: it.name, amount: it.amount, date: it.date, month: it.dateKey.slice(0, 7), source: 'statement', note: it.narration.slice(0, 200), ...acct, ...(currency ? { currency } : {}) };
     if (it.kind === 'income') income.push(base);
-    else if (it.kind === 'cash') transactions.push({ ...base, type: 'cash' });
+    else if (it.kind === 'cash') transactions.push({ ...base, type: 'cash', ...(accountId && cashId && cashId !== accountId ? { toAccountId: cashId } : {}) });
     else transactions.push({ ...base, type: 'expense', ...(it.category ? { category: it.category } : {}) });
   }
   return { transactions, income };

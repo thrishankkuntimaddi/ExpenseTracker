@@ -3,7 +3,7 @@
 // uploaded: the file is read in the browser / app and turned into rows for
 // statementParse.js. The PDF and Excel readers load only when needed.
 import { parseCSV } from './importHelpers';
-import { rowsToLines, pdfItemsToRows, textLinesToLines } from './statementParse';
+import { rowsToLines, pdfItemsToRows, textLinesToLines, findAccountDigits } from './statementParse';
 
 export class PasswordNeeded extends Error {
   constructor(wrong) { super(wrong ? 'That password didn’t open it.' : 'This statement is password-protected.'); this.wrong = !!wrong; }
@@ -11,12 +11,13 @@ export class PasswordNeeded extends Error {
 
 const ext = (name) => (String(name).toLowerCase().match(/\.([a-z0-9]+)$/) ?? [])[1] ?? '';
 
-/** → { lines, kind: 'csv'|'excel'|'pdf', pages? } ; throws PasswordNeeded / Error with a readable message */
+/** → { lines, kind: 'csv'|'excel'|'pdf', pages?, last4? } (last4: the account it's for, when the header says) ; throws PasswordNeeded / Error with a readable message */
 export async function readStatementFile(file, password) {
   const kind = ext(file.name);
   if (kind === 'csv' || kind === 'txt' || file.type === 'text/csv') {
-    const { lines } = rowsToLines(parseCSV(await file.text()));
-    return { lines, kind: 'csv' };
+    const rows = parseCSV(await file.text());
+    const { lines } = rowsToLines(rows);
+    return { lines, kind: 'csv', last4: findAccountDigits(rows) };
   }
   if (kind === 'xls' || kind === 'xlsx') {
     const XLSX = await import('xlsx');
@@ -24,7 +25,7 @@ export async function readStatementFile(file, password) {
     for (const name of wb.SheetNames) {
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' });
       const { lines, header } = rowsToLines(rows);
-      if (header) return { lines, kind: 'excel' };
+      if (header) return { lines, kind: 'excel', last4: findAccountDigits(rows) };
     }
     return { lines: [], kind: 'excel' };
   }
@@ -56,5 +57,5 @@ async function readPdf(file, password) {
   }
   let { lines } = rowsToLines(pdfItemsToRows(pages));
   if (!lines.length) lines = textLinesToLines(textLines);
-  return { lines, kind: 'pdf', pages: doc.numPages };
+  return { lines, kind: 'pdf', pages: doc.numPages, last4: findAccountDigits(textLines) };
 }

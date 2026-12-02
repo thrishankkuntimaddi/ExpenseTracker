@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDateIN, parseAmountIN, readHeader, rowsToLines, readNarration, linesToItems, itemsToRecords, summarise, pdfItemsToRows, textLinesToLines } from '../statementParse';
+import { parseDateIN, parseAmountIN, readHeader, rowsToLines, readNarration, linesToItems, itemsToRecords, summarise, pdfItemsToRows, textLinesToLines, findAccountDigits } from '../statementParse';
 import { parseCSV } from '../importHelpers';
 
 describe('dates and amounts', () => {
@@ -141,5 +141,27 @@ describe('PDF statements', () => {
     expect(l.map((x) => x.dir)).toEqual(['out', 'in']);
     expect(l[0]).toMatchObject({ date: '2026-11-02', amount: 1500, desc: 'POS DMART' });
     expect(l[1]).toMatchObject({ amount: 2000, dir: 'in' });
+  });
+});
+
+describe('which account a statement is for', () => {
+  it('reads the account number above the table', () => {
+    expect(findAccountDigits([['Name : RAVI KUMAR'], ['Account Number : XXXXXXXX3889'], ['Date', 'Narration', 'Withdrawal']])).toBe('3889');
+    expect(findAccountDigits(['Statement of account', 'A/c No. 50100123454521 IFSC HDFC0001234'])).toBe('4521');
+    expect(findAccountDigits(['Account No 1234 5678 9012'])).toBe('9012');
+    expect(findAccountDigits(['Savings statement', 'Date Narration'])).toBe(null);
+  });
+  it('every entry lands on that account; a withdrawal moves money to cash', () => {
+    const items = [
+      { id: 'a', include: true, kind: 'expense', name: 'Swiggy', amount: 300, date: '2026-11-03T06:30:00.000Z', dateKey: '2026-11-03', category: 'food', narration: 'UPI/SWIGGY' },
+      { id: 'b', include: true, kind: 'cash', name: 'ATM', amount: 2000, date: '2026-11-04T06:30:00.000Z', dateKey: '2026-11-04', narration: 'ATM WDL' },
+      { id: 'c', include: true, kind: 'income', name: 'Salary', amount: 50000, date: '2026-11-01T06:30:00.000Z', dateKey: '2026-11-01', narration: 'NEFT SALARY' },
+    ];
+    const { transactions, income } = itemsToRecords(items, { accountId: 'hdfc', cashId: 'cash', currency: 'INR' });
+    expect(transactions[0]).toMatchObject({ accountId: 'hdfc', currency: 'INR', type: 'expense' });
+    expect(transactions[1]).toMatchObject({ accountId: 'hdfc', toAccountId: 'cash', type: 'cash' });
+    expect(income[0]).toMatchObject({ accountId: 'hdfc' });
+    expect(transactions[0].createdAt).toBeUndefined();   // the bank balance already counts it
+    expect(itemsToRecords(items).transactions[0].accountId).toBeUndefined();
   });
 });
