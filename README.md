@@ -2,7 +2,7 @@
 
 > **One account for your whole money life — expenses, income, bills, budgets, savings goals, debts with people, trip splits and a monthly report — in any currency, on the web, Android, Mac, Windows and Linux. Live sync, app lock across devices, backups in your own Google Drive, reminders that arrive, and automatic updates.**
 
-**Current version: 3.33.0** · [Open the app](https://expensetracker-in.web.app/) · [Product page](https://thrishankkuntimaddi.github.io/ExpenseTracker/) · [Download](#-get-the-app) · [Privacy policy](https://thrishankkuntimaddi.github.io/ExpenseTracker/privacy.html) · [Releases](https://github.com/thrishankkuntimaddi/ExpenseTracker/releases/latest)
+**Current version: 4.7.2** · [Open the app](https://expensetracker-in.web.app/) · [Product page](https://thrishankkuntimaddi.github.io/ExpenseTracker/) · [Download](#-get-the-app) · [Privacy policy](https://thrishankkuntimaddi.github.io/ExpenseTracker/privacy.html) · [Releases](https://github.com/thrishankkuntimaddi/ExpenseTracker/releases/latest)
 
 ---
 
@@ -680,11 +680,13 @@ shared_trips/{tripId}               ← { name, currency?, startDate, endDate?, 
 - [x] **Cloud push** for website reminders, pop-up reminders on Android (3.11)
 - [x] **Shared trips** — invite by QR / link / email / friends, per-person editing, wallet balances, full share images (3.12)
 - [ ] **Sync only what changed** since the last visit (far fewer Firestore reads)
-- [ ] **Auto-capture UPI and bank payments** on Android, on-device — Play Store build only (Android 15+ hides some bank SMS from all apps)
+- [x] **Auto-capture UPI and bank payments** on Android, on-device — in the Play build (`ExpenseTracker-Play.aab`); Android 15+ hides some bank SMS from all apps
+- [x] **Receipt photos and OCR** — scan a receipt or UPI screenshot in Add → Expense, read on the phone (ML Kit) (3.28)
+- [x] **Home-screen widgets** on Android — quick add, this month, bills due (3.28)
+- [x] **Accounts with real balances**, **Goals** with item plans, **Kept with me** (4.5–4.7)
 - [ ] **Play Store** release — waits for the developer account and payments setup
 - [ ] Notarised Mac build
 - [ ] Shared budgets for couples and families
-- [ ] Receipt photos and OCR
 
 ---
 
