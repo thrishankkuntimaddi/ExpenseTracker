@@ -1236,5 +1236,11 @@
 "Have more than one bank?": "एक से ज़्यादा बैंक हैं?",
 "Some of your settings were reset": "आपकी कुछ सेटिंग्स रीसेट हो गईं",
 "A bug on 21 Nov could reset settings when the app opened — it’s fixed. Your entries are safe. Please check your budget, goals, accounts and layout, and set anything that’s missing again.": "21 नवंबर की एक गड़बड़ी से ऐप खुलते समय सेटिंग्स रीसेट हो सकती थीं — इसे ठीक कर दिया गया है। आपकी एंट्री सुरक्षित हैं। कृपया अपना बजट, लक्ष्य, खाते और लेआउट देख लें, और जो छूट गया हो उसे फिर से सेट करें।",
-"Got it": "ठीक है"
+"Got it": "ठीक है",
+"Looks like a regular payment": "नियमित भुगतान जैसा लगता है",
+"from your entries": "आपकी एंट्री से",
+"Around the": "लगभग हर महीने की",
+"months in a row": "महीने लगातार",
+"Not a bill": "यह बिल नहीं है",
+"Paid once a month on about the same day. Add it to get a reminder and one-tap Pay.": "हर महीने लगभग एक ही दिन एक बार चुकाया गया। रिमाइंडर और एक टैप में भुगतान के लिए इसे जोड़ें।"
 }

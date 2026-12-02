@@ -4,7 +4,7 @@
 // what's late and what's coming. Pay with one tap (even early); add a bill
 // from a preset. Built on the recurring rules.
 import { useMemo, useState } from 'react';
-import { Plus, Check, Zap, Pause, Play, Pencil, CalendarClock, ReceiptText, SkipForward, ShieldCheck } from 'lucide-react';
+import { Plus, Check, Zap, Pause, Play, Pencil, CalendarClock, ReceiptText, SkipForward, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { SummaryCard, PageHeader, HeaderAction, SectionHeading, EmptyState, PrimaryPill } from '../../components/Page';
 import RecurringRuleModal from '../plan/RecurringRuleModal';
 import { formatMoneyCompact } from '../../utils/money';
@@ -17,6 +17,7 @@ import { useShell } from '../../app/shellContext';
 import { useViewMonth } from '../../app/month';
 import { formatEntryAmount } from '../../utils/money';
 import EntryAmount from '../../components/EntryAmount';
+import { suggestBills, presetFromSuggestion } from '../../utils/billSuggest';
 
 import { t as tr } from '../../i18n';
 const STATUS = {
@@ -29,7 +30,7 @@ const STATUS = {
 const KIND_COLOR = { expense: 'var(--expense)', savings: 'var(--savings)', income: 'var(--income)' };
 const KIND_BG = { expense: 'var(--expense-bg)', savings: 'var(--savings-bg)', income: 'var(--income-bg)' };
 
-export default function BillsPage({ transactions = [], income = [], recurring, settings, selectedPeriod }) {
+export default function BillsPage({ transactions = [], income = [], recurring, settings, selectedPeriod, onPatchSettings }) {
   const shell = useShell();
   const todayKey = toKey(new Date());
   const { month: monthKey } = useViewMonth(selectedPeriod);   // the app-wide month
@@ -53,6 +54,14 @@ export default function BillsPage({ transactions = [], income = [], recurring, s
   const monthLabel = fromKey(`${monthKey}-01`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
   const paidPct = month.total > 0 ? Math.min(100, (month.paid / month.total) * 100) : 0;
   const policies = useMemo(() => insurancePolicies(rules, todayKey), [rules, todayKey]);
+  // Paid by hand every month on about the same day: offer to make it a bill
+  const dismissedBills = settings?.billSuggest?.dismissed;
+  const suggestions = useMemo(() => (recurring?.rulesLoaded === false ? [] : suggestBills({
+    transactions, rules, categoryRules, dismissed: dismissedBills ?? [], todayKey,
+  })).slice(0, 5), [transactions, rules, categoryRules, dismissedBills, todayKey, recurring?.rulesLoaded]);
+  const dismissSuggestion = (key) => onPatchSettings?.((cur) => ({
+    billSuggest: { ...cur.billSuggest, dismissed: [...new Set([...(cur.billSuggest?.dismissed ?? []), key])].slice(-200) },
+  }));
 
   async function pay(item) {
     const k = `${item.rule.id}|${item.dateKey}`;
@@ -142,6 +151,34 @@ export default function BillsPage({ transactions = [], income = [], recurring, s
           </div>
         )}
 
+        {/* ── Paid by hand every month: make it a bill ── */}
+        {suggestions.length > 0 && (
+          <>
+            <SectionHeading id="bills-suggested" title={tr("Looks like a regular payment")} hint={tr("from your entries")} />
+            <div className="card">
+              {suggestions.map((s, i) => (
+                <div key={s.key} id={`bill-suggest-${i}`} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px', borderTop: i ? '1px solid var(--border)' : 'none' }}>
+                  <span style={{ width: 34, height: 34, borderRadius: 11, background: KIND_BG[s.kind], display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <Sparkles size={14} style={{ color: KIND_COLOR[s.kind] }} />
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 650, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.name}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {`${tr("Around the")} ${ordinal(s.dayOfMonth)} · ${s.months} ${tr("months in a row")}`}
+                    </div>
+                  </div>
+                  <span style={{ fontSize: 13, fontWeight: 750, color: KIND_COLOR[s.kind], flexShrink: 0 }}><EntryAmount entry={s} /></span>
+                  <button id={`bill-suggest-add-${i}`} onClick={() => setRuleModal({ preset: presetFromSuggestion(s, todayKey) })} aria-label={`Add ${s.name} as a bill`}
+                    style={{ ...pillBtn, background: 'var(--accent)', color: '#fff' }}>{tr("Add")}</button>
+                  <button id={`bill-suggest-no-${i}`} onClick={() => dismissSuggestion(s.key)} aria-label={`${s.name} is not a bill`} title={tr("Not a bill")}
+                    style={{ ...roundBtn, border: 'none', cursor: 'pointer' }}><X size={13} /></button>
+                </div>
+              ))}
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', margin: '6px 2px 0' }}>{tr("Paid once a month on about the same day. Add it to get a reminder and one-tap Pay.")}</div>
+          </>
+        )}
+
         {/* ── Insurance: what you're covered for, and when each renews ── */}
         {policies.length > 0 && (
           <>
@@ -220,5 +257,6 @@ export default function BillsPage({ transactions = [], income = [], recurring, s
 }
 
 
+const ordinal = (n) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 const roundBtn = { width: 30, height: 30, borderRadius: '50%', background: 'var(--surface2)', color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
 const pillBtn = { padding: '7px 13px', border: 'none', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' };
