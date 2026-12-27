@@ -18,6 +18,7 @@ import { db } from "./firebase";
 import { noteSnapshot, reportListenError } from "./sync";
 import { newSharedTripId } from "./sharedTrips";
 import { MAX_MEMBERS } from "../utils/sharedBudget";
+import { roundMoney } from "../utils/money";
 
 export const SHARED_BUDGETS = "shared_budgets";
 const budgetRef = (id) => doc(db, SHARED_BUDGETS, id);
@@ -56,7 +57,7 @@ export function subscribeToBudgetSpend(id, month, onData) {
 export async function createSharedBudget(uid, profile, { name, limit, currency, categories = [] }) {
   const id = newSharedTripId();
   await setDoc(budgetRef(id), {
-    name: String(name).trim().slice(0, 100), limit: Math.max(0, Math.round(Number(limit) * 100) / 100),
+    name: String(name).trim().slice(0, 100), limit: Math.max(0, roundMoney(limit, currency)),
     currency, categories: categories.slice(0, 30),
     ownerUid: uid, memberUids: [uid], people: { [uid]: person(profile) },
     status: "open", createdAt: Date.now(), updatedAt: Date.now(),

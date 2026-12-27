@@ -3,8 +3,9 @@
 // est — what you think it costs; actual — what it really cost once bought
 // (empty: the estimate); txnId — the expense it was logged as. Pure.
 
+import { moneyScale } from './money';
 const n = (v) => (v == null || v === '' ? 0 : Number(v) || 0);
-const r2 = (v) => Math.round(v * 100) / 100;
+const r2 = (v) => Math.round(v * moneyScale()) / moneyScale();
 
 /** A goal that is a list of things to buy. */
 export const isPlan = (g) => Array.isArray(g?.items);

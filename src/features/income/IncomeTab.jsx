@@ -213,7 +213,7 @@ export default function IncomeTab({
 
                             {/* Edit button for all entries (Income, Borrowed, Repayment Rec) */}
                             {onUpdateIncome && !isCarryForward(entry) && (
-                              <button onClick={() => setEditingEntry(entry)}
+                              <button onClick={() => setEditingEntry(entry)} aria-label={`${tr('Edit')} ${entry.name}`}
                                 style={{ width: 24, height: 24, borderRadius: 6, background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', cursor: 'pointer', transition: 'color 0.15s, background 0.15s' }}
                                 onMouseEnter={e => { e.currentTarget.style.color = 'var(--income)'; e.currentTarget.style.background = 'var(--income-bg)'; }}
                                 onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'transparent'; }}>
@@ -221,7 +221,7 @@ export default function IncomeTab({
                               </button>
                             )}
                             {!isCarryForward(entry) && <button
-                              onClick={askDelete}
+                              onClick={askDelete} aria-label={`${tr('Delete')} ${entry.name}`}
                               style={{ width: 24, height: 24, borderRadius: 6, background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', cursor: 'pointer', transition: 'color 0.15s, background 0.15s' }}
                               onMouseEnter={e => { e.currentTarget.style.color = 'var(--expense)'; e.currentTarget.style.background = 'var(--expense-bg)'; }}
                               onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'transparent'; }}>

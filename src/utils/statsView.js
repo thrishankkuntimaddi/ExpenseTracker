@@ -3,6 +3,7 @@
 // category, the biggest spends, and the all-time "big picture".
 import { localMonthKey } from './dateHelpers';
 import { sumAmounts } from './finance';
+import { roundMoney } from './money';
 import { categoryTotals, categoryMeta } from './categories';
 
 export function shiftMonth(monthKey, n) {
@@ -39,7 +40,7 @@ export function compareCategories(transactions = [], monthKey, rules = {}) {
   const get = (list, k) => list.find((c) => c.key === k)?.amount ?? 0;
   const rows = [...keys].map((key) => {
     const a = get(now, key), b = get(prev, key);
-    return { key, label: categoryMeta(key).label, now: a, prev: b, change: Math.round((a - b) * 100) / 100, pct: b > 0 ? Math.round(((a - b) / b) * 100) : null };
+    return { key, label: categoryMeta(key).label, now: a, prev: b, change: roundMoney(a - b), pct: b > 0 ? Math.round(((a - b) / b) * 100) : null };
   }).sort((x, y) => Math.abs(y.change) - Math.abs(x.change));
   const totalNow = sumAmounts(now), totalPrev = sumAmounts(prev);
   return { rows, totalNow, totalPrev, totalPct: totalPrev > 0 ? Math.round(((totalNow - totalPrev) / totalPrev) * 100) : null, prevKey };

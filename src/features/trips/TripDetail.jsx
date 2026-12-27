@@ -193,7 +193,7 @@ export default function TripDetail({ trip, ops, onChange, onShare, onInvite, onC
     { key: 'paidBy', label: tr("Person"), type: 'pick', width: 'minmax(80px, 1fr)', placeholder: tr("Who paid?"), options: allPeople,
       choices: isOwner ? allPeople : allPeople.filter((o) => walletIds.includes(o.value)), onCreate: isOwner ? createMember : undefined },
     { key: 'title', label: tr("What"), type: 'text', width: 'minmax(90px, 1.6fr)', placeholder: tr("Fuel, food, toll…") },
-    { key: 'amount', label: `Amount ${currencySymbol(trip.currency)}`, type: 'amount', width: '92px', placeholder: '0' },
+    { key: 'amount', label: `Amount ${currencySymbol(trip.currency)}`, type: 'amount', currency: trip.currency, width: '92px', placeholder: '0' },
   ];
 
   const editing = isOwner && editingMember && members.find((m) => m.id === editingMember);

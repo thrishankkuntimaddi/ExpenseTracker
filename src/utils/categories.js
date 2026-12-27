@@ -8,6 +8,7 @@
 // insights / budget maths.
 
 import { translatable } from '../i18n';
+import { moneyScale } from './money';
 export const CATEGORIES = [
   { key: 'food',          label: 'Food & Dining',      light: '#F97316', dark: '#FB923C', icon: 'Utensils',
     keywords: ['swiggy', 'zomato', 'restaurant', 'cafe', 'coffee', 'chai', 'tea', 'lunch', 'dinner', 'breakfast',
@@ -175,7 +176,7 @@ export function categoryTotals(transactions = [], rules = {}) {
   transactions.forEach((t) => {
     if (t.type !== 'expense') return;
     const key = categoryOf(t, rules);
-    paise[key] = (paise[key] ?? 0) + Math.round((Number(t.amount) || 0) * 100);
+    paise[key] = (paise[key] ?? 0) + Math.round((Number(t.amount) || 0) * moneyScale());
     counts[key] = (counts[key] ?? 0) + 1;
   });
   const total = Object.values(paise).reduce((s, v) => s + v, 0);
@@ -183,7 +184,7 @@ export function categoryTotals(transactions = [], rules = {}) {
     .map(([key, p]) => ({
       key,
       label: categoryMeta(key).label,
-      amount: p / 100,
+      amount: p / moneyScale(),
       count: counts[key],
       share: total > 0 ? (p / total) * 100 : 0,
     }))

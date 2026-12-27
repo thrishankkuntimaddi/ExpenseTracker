@@ -30,8 +30,9 @@
 //     sits in your purse turns that cash into yours.
 // Kept out of transactions on purpose: it is neither income nor spending.
 
-const paise = (n) => Math.round((Number(n) || 0) * 100);
-const r2 = (p) => Math.round(p) / 100 || 0;
+import { moneyScale } from './money';
+const paise = (n) => Math.round((Number(n) || 0) * moneyScale());
+const r2 = (p) => Math.round(p) / moneyScale() || 0;
 const ms = (iso) => { const t = Date.parse(iso ?? ''); return Number.isFinite(t) ? t : 0; };
 
 export const HELD_KINDS = {

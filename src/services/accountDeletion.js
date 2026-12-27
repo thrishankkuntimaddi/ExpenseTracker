@@ -71,6 +71,13 @@ export async function deleteAccountFootprint(uid) {
     const snap = await getDocs(collection(db, 'users', uid, 'outbox'));
     await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
   });
+  // What deleteAllUserData leaves: "Delete all my data" keeps the backup key, an account deletion doesn't
+  await step('reminders, backup key and bank links', async () => {
+    for (const name of ['push_plan', 'backup_key', 'bank_links', 'bank_inbox']) {
+      const snap = await getDocs(collection(db, 'users', uid, name));
+      await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+    }
+  });
   await step('captured payments', () => setCaptureEnabled(false));
   return failed;
 }
@@ -85,7 +92,7 @@ export function requestServerDeletion(uid, reason = '') {
     state: 'self_delete_requested',
     requestedAt: Date.now(),
     reason: String(reason).slice(0, 300),
-  });
+  }, { merge: true });   // an earlier request left other fields here; the rules refuse a write that drops them
 }
 
 /** The account document itself — last, after every sub-collection. */

@@ -139,7 +139,7 @@ export default function Sheet({ id, columns, rows, onChange, makeRow, readOnly =
       line.split('\t').forEach((raw, j) => {
         const col = columns[c + j]; if (!col) return;
         const v = raw.trim();
-        if (col.type === 'amount') { const n = evalAmount(v); patch[col.key] = Number.isFinite(n) ? String(n) : ''; }
+        if (col.type === 'amount') { const n = evalAmount(v, col.currency); patch[col.key] = Number.isFinite(n) ? String(n) : ''; }
         else if (col.type === 'date') patch[col.key] = parseDateText(v) || base[col.key];
         else if (col.type === 'pick') { const m = matchOption(col.choices ?? col.options ?? [], v); patch[col.key] = m ? m.value : v && col.onCreate ? col.onCreate(v) : base[col.key]; }
         else patch[col.key] = v;
@@ -182,7 +182,7 @@ export default function Sheet({ id, columns, rows, onChange, makeRow, readOnly =
                 }
               };
               if (col.type === 'pick') return <PickCell key={col.key} cell={cell} col={col} value={row[col.key] ?? ''} onCommit={(v) => { if (v !== (row[col.key] ?? '')) setCells(r, { [col.key]: v }); }} onKeyDown={nav} />;
-              if (col.type === 'amount') return <AmountCell key={col.key} cell={cell} value={row[col.key] ?? ''} onCommit={(v) => { if (v !== String(row[col.key] ?? '')) setCells(r, { [col.key]: v }); }} onKeyDown={nav} />;
+              if (col.type === 'amount') return <AmountCell currency={col.currency} key={col.key} cell={cell} value={row[col.key] ?? ''} onCommit={(v) => { if (v !== String(row[col.key] ?? '')) setCells(r, { [col.key]: v }); }} onKeyDown={nav} />;
               if (col.type === 'check') return (
                 <button key={col.key} type="button" data-sheet={id} data-r={r} data-c={c} className={`sheet-cell sheet-check${row[col.key] ? ' on' : ''}`} role="checkbox" aria-checked={!!row[col.key]}
                   aria-label={`${col.label}, row ${r + 1}`} disabled={locked || isGhost} onClick={() => setCells(r, col.onToggle ? col.onToggle(row) : { [col.key]: !row[col.key] })} onKeyDown={nav}>
@@ -260,7 +260,7 @@ function PickCell({ cell, col, value, onCommit, onKeyDown }) {
 }
 
 /* Numbers and sums; commits on Enter / leaving the cell */
-function AmountCell({ cell, value, onCommit, onKeyDown }) {
+function AmountCell({ cell, value, currency, onCommit, onKeyDown }) {
   const [text, setText] = useState(null);
   const justFocused = useRef(false);
   const editing = useRef(null);
@@ -268,7 +268,7 @@ function AmountCell({ cell, value, onCommit, onKeyDown }) {
     if (editing.current == null) return;
     const t = editing.current; editing.current = null; setText(null);
     if (!t.trim()) return onCommit('');
-    const n = evalAmount(t);
+    const n = evalAmount(t, currency);
     onCommit(Number.isFinite(n) && n >= 0 ? String(n) : String(value ?? ''));
   };
   return (

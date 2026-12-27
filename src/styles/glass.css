@@ -415,14 +415,14 @@ textarea {
 [data-theme="monoflow"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
 }
-/* Fields drawn inline in a tile (Quick entry, the amount): no well, no edge */
-:root input[style*="background: transparent"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-:root input[style*="background: transparent"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
-:root textarea[style*="background: transparent"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+/* Fields drawn inline in a tile (Quick entry, the amount): no well, no edge.
+   A class, not [style*="background: transparent"]: Chrome 159 writes that
+   inline style back as "background: none", so the match stopped working. */
+:root :is(input, textarea).bare-field:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
   box-shadow: none !important;
   border-color: transparent !important;
 }
-:is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not([style*="background: transparent"]):focus {
+:is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.bare-field):focus {
   border-color: var(--border-dark) !important;
   box-shadow: 0 0 0 3px rgba(120, 120, 128, 0.16), inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
 }

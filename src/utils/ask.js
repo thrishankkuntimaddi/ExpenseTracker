@@ -12,7 +12,7 @@ import { CATEGORIES, categoryOf } from './categories';
 import { toKey, fromKey } from './recurring';
 import { incomeKind } from './finance';
 import { findSubscriptions } from './insights';
-import { formatMoneyCompact as money } from './money';
+import { formatMoneyCompact as money, moneyScale } from './money';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const MON_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
@@ -107,7 +107,7 @@ function pick(p, transactions, income, rules, range) {
   return list;
 }
 
-const sum = (l) => Math.round(l.reduce((s, t) => s + (Number(t.amount) || 0), 0) * 100) / 100;
+const sum = (l) => Math.round(l.reduce((s, t) => s + (Number(t.amount) || 0), 0) * moneyScale()) / moneyScale();
 const KIND_WORD = { expense: 'Spent', income: 'Income', savings: 'Saved', lent: 'Lent', borrowed: 'Borrowed' };
 
 /**
@@ -144,7 +144,7 @@ export function answer(question, { transactions = [], income = [], rules = {}, t
   if (p.way === 'average') {
     const end = p.range.end > todayKey ? todayKey : p.range.end;
     const days = Math.max(1, Math.round((fromKey(end) - fromKey(p.range.start)) / 86400000) + 1);
-    return { parsed: p, title: `${KIND_WORD[p.kind]} per day${where} ${p.range.label}`, value: Math.round((total / days) * 100) / 100, unit: 'money', sub: `${money(total)} over ${days} days`, entries: top.slice(0, 10) };
+    return { parsed: p, title: `${KIND_WORD[p.kind]} per day${where} ${p.range.label}`, value: Math.round((total / days) * moneyScale()) / moneyScale(), unit: 'money', sub: `${money(total)} over ${days} days`, entries: top.slice(0, 10) };
   }
   return { parsed: p, title: `${KIND_WORD[p.kind]}${where} ${p.range.label}`, value: total, unit: 'money', sub: `${list.length} entr${list.length === 1 ? 'y' : 'ies'}`, entries: list.slice(0, 20) };
 }

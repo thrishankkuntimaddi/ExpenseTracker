@@ -137,7 +137,7 @@ function expenseDoc(row, uid) {
   const out = {};
   EXPENSE_FIELDS.forEach((k) => { if (row[k] !== undefined) out[k] = row[k]; });
   out.title = String(out.title ?? "").slice(0, 200);
-  out.amount = out.amount === "" || out.amount == null || !Number.isFinite(Number(out.amount)) ? null : Math.round(Number(out.amount) * 100) / 100;
+  out.amount = out.amount === "" || out.amount == null || !Number.isFinite(Number(out.amount)) ? null : Math.round(Number(out.amount) * 1000) / 1000;
   out.paidBy = out.paidBy || "";
   return { ...out, by: uid, updatedAt: serverTimestamp() };
 }

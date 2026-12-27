@@ -6,6 +6,7 @@ import { categoryOf, categoryMeta, categoryTotals } from './categories';
 import { sumAmounts, incomeKind } from './finance';
 import { monthBills } from './bills';
 import { occurrencesBetween, toKey } from './recurring';
+import { moneyScale } from './money';
 
 export const EMPTY_BUDGETS = { total: null, categories: {} };
 
@@ -83,13 +84,13 @@ export function computeBudgetStatus({ budgets, transactions = [], monthKey, rule
   const perCat = {};
   monthTxns.forEach((t) => {
     const c = categoryOf(t, rules);
-    perCat[c] = (perCat[c] ?? 0) + Math.round((Number(t.amount) || 0) * 100);
+    perCat[c] = (perCat[c] ?? 0) + Math.round((Number(t.amount) || 0) * moneyScale());
   });
 
   const categories = Object.entries(b.categories ?? {})
     .filter(([, v]) => Number(v) > 0)
     .map(([catKey, limit]) => {
-      const spent = (perCat[catKey] ?? 0) / 100;
+      const spent = (perCat[catKey] ?? 0) / moneyScale();
       const lim = Number(limit);
       const projected = project(spent);
       return {
@@ -170,7 +171,7 @@ export function monthPlan({ budgets, rules: recurringRules = [], transactions = 
     if (t.type === 'person' && ['lent', 'repaid', 'given_gift'].includes(t.direction)) return s + a;
     return s;
   }, 0);
-  const spent = Math.max(0, Math.round((gone - bills.paid) * 100) / 100);
+  const spent = Math.max(0, Math.round((gone - bills.paid) * moneyScale()) / moneyScale());
   const overBudget = spendBudget != null && spent > spendBudget;
   const spending = Math.max(spendBudget ?? 0, spent);
 
@@ -179,7 +180,7 @@ export function monthPlan({ budgets, rules: recurringRules = [], transactions = 
     incomeBase, received, expected, useExpected,
     fixed, fixedSavings, fixedSpend: fixed - fixedSavings, fixedItems, fixedPaid: bills.paid,
     spendBudget, deductions, deductionTotal, gross: incomeBase + deductionTotal,
-    free: Math.round((incomeBase + carried - fixed - spending) * 100) / 100,
+    free: Math.round((incomeBase + carried - fixed - spending) * moneyScale()) / moneyScale(),
   };
 }
 

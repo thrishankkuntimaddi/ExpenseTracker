@@ -23,7 +23,7 @@ import { t as tr } from '../../i18n';
 
 const TONE = 'borrowed';
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
-const amountInput = (set) => (e) => { const v = e.target.value.replace(/,/g, ''); if (v === '' || /^\d*\.?\d{0,2}$/.test(v)) set(v); };
+const amountInput = (set) => (e) => { const v = e.target.value.replace(/,/g, ''); if (v === '' || /^\d*\.?\d{0,3}$/.test(v)) set(v); };
 
 export default function HeldPage({ transactions = [], income = [], settings, onPatchSettings, theme }) {
   const shell = useShell();

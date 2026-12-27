@@ -16,8 +16,9 @@ export const BACKUP_COLLECTIONS = [
   'transactions', 'income', 'external_transactions', 'trips', 'recurring', 'recently_deleted',
 ];
 
-/* Server bookkeeping — re-stamped on restore, never needed in a file. */
-const META_FIELDS = ['updatedAt', 'createdAt'];
+/* Server bookkeeping — re-stamped on restore, never needed in a file.
+   createdAt stays: accounts count a back-dated entry by when it was logged. */
+const META_FIELDS = ['updatedAt'];
 
 /** Convert Firestore values (Timestamps) into plain JSON, recursively. */
 export function toPlain(value) {

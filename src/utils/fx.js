@@ -12,11 +12,10 @@
 // currency, with the originals kept in `orig`. Entries already in the display
 // currency are passed through untouched (same object), so a one-currency
 // account behaves exactly as before.
-import { currencyOf, isCurrency } from './money';
+import { currencyOf, isCurrency, roundMoney } from './money';
 import { localDateKey } from './dateHelpers';
 
 export const MONEY_FIELDS = ['amount', 'wasteAmount', 'settlement'];
-const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 /**
  * An entry in the display currency `to`.
@@ -32,7 +31,7 @@ export function viewEntry(entry, to, rateFn) {
   if (!(rate > 0)) rate = 1;
   const out = { ...entry, orig: { currency: from }, fxRate: rate };
   MONEY_FIELDS.forEach((f) => {
-    if (typeof entry[f] === 'number') { out.orig[f] = entry[f]; out[f] = round2(entry[f] * rate); }
+    if (typeof entry[f] === 'number') { out.orig[f] = entry[f]; out[f] = roundMoney(entry[f] * rate, to); }
   });
   return out;
 }
@@ -62,7 +61,7 @@ export function rawOf(entry) {
 export function unviewEntry(updated, display) {
   if (!updated?.orig) return updated;
   const { orig, fxRate, ...rest } = updated;
-  const moneyUntouched = MONEY_FIELDS.every((f) => !(f in orig) || rest[f] === round2(orig[f] * fxRate));
+  const moneyUntouched = MONEY_FIELDS.every((f) => !(f in orig) || rest[f] === roundMoney(orig[f] * fxRate, display));
   if (moneyUntouched) return rawOf(updated);
   const { fx: _fx, ...inDisplay } = rest;
   return { ...inDisplay, currency: isCurrency(display) ? display : orig.currency };
@@ -91,20 +90,20 @@ export function liveBalance(txns, inc, display, rateFn, balanceOf) {
   const t = byCurrency(txns), i = byCurrency(inc);
   const codes = [...new Set([...Object.keys(t), ...Object.keys(i)])];
   const parts = codes.map((currency) => {
-    const amount = round2(balanceOf(t[currency] ?? [], i[currency] ?? []));
+    const amount = roundMoney(balanceOf(t[currency] ?? [], i[currency] ?? []), currency);
     const rate = currency === display ? 1 : (rateFn(currency, display) || 1);
-    return { currency, amount, rate, value: round2(amount * rate) };
+    return { currency, amount, rate, value: roundMoney(amount * rate, display) };
   }).filter((p) => p.amount !== 0).sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
-  return { total: round2(parts.reduce((s, p) => s + p.value, 0)), parts };
+  return { total: roundMoney(parts.reduce((s, p) => s + p.value, 0), display), parts };
 }
 
 /* Plans in settings — budget limits, deductions, goal targets and monthly
    shares — are amounts "in your currency". When the display currency
    changes they can be re-stated at today's rate (rounded to whole units). */
-const roundPlan = (n) => (n >= 100 ? Math.round(n) : round2(n));
-export function convertSettingsMoney(settings, rate) {
+const roundPlan = (n, to) => (n >= 100 ? Math.round(n) : roundMoney(n, to));
+export function convertSettingsMoney(settings, rate, to) {
   if (!(rate > 0) || rate === 1) return {};
-  const conv = (v) => (typeof v === 'number' && isFinite(v) ? roundPlan(v * rate) : v);
+  const conv = (v) => (typeof v === 'number' && isFinite(v) ? roundPlan(v * rate, to) : v);
   const patch = {};
   const b = settings?.budgets;
   if (b && typeof b === 'object') {
@@ -126,9 +125,9 @@ export function convertSettingsMoney(settings, rate) {
  * account balances (and card limits) and what you added to Net worth by hand.
  * Without this "SBI ₹42,300" would read "$42,300" after switching to dollars.
  */
-export function convertHoldings(settings, rate) {
+export function convertHoldings(settings, rate, to) {
   if (!(rate > 0) || rate === 1) return {};
-  const conv = (v) => (typeof v === 'number' && isFinite(v) ? round2(v * rate) : v);
+  const conv = (v) => (typeof v === 'number' && isFinite(v) ? roundMoney(v * rate, to) : v);
   const patch = {};
   if (Array.isArray(settings?.accounts) && settings.accounts.length) {
     patch.accounts = settings.accounts.map((a) => ({ ...a, opening: conv(Number(a.opening) || 0), ...(a.limit ? { limit: conv(Number(a.limit)) } : {}) }));

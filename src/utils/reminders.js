@@ -25,13 +25,13 @@ import { localDateKey, localMonthKey, formatAmount as fullAmount } from './dateH
 import { occurrencesBetween, toKey } from './recurring';
 import { categoryOf, categoryMeta } from './categories';
 import { computeGoalProgress, isGoalOpen } from './goals';
-import { formatMoneyCompact } from './money';
+import { formatMoneyCompact, moneyScale } from './money';
 import { respProgress, isRespOpen } from './responsibilities';
 import { borrowings } from './borrowed';
 import { streak as logStreak } from './engagement';
 
 /* Notifications are one line: drop “.00” on whole amounts (₹15,000, not ₹15,000.00). */
-const formatAmount = (n) => (Math.round(n * 100) % 100 === 0 ? formatMoneyCompact(n) : fullAmount(n));
+const formatAmount = (n) => (Math.round(n * moneyScale()) % moneyScale() === 0 ? formatMoneyCompact(n) : fullAmount(n));
 
 export const REMINDER_TYPES = ['recurring', 'daily', 'budget', 'report', 'goals', 'weekly', 'responsibilities', 'borrowed'];
 export const TONES = [

@@ -51,6 +51,10 @@ const stats = { plans: 0, reminders: 0, alerts: 0, emails: 0, dropped: 0, badTok
 
 /* ── helpers ── */
 const uidOf = (ref) => ref.parent.parent.id;
+/* Only users/{uid}/{collection}/{id}. A collection-group query also finds deeper
+   paths (users/eve/x/victim/push_plan/…), which would read as someone else's
+   account, and closed accounts' archives (deleted_accounts/**). */
+const ownDocs = (docs) => docs.filter((d) => { const p = d.ref.path.split('/'); return p.length === 4 && p[0] === 'users'; });
 
 async function tokensFor(uid, pick) {
   const snap = await db.collection('users').doc(uid).collection('push_tokens').get();
@@ -86,21 +90,30 @@ async function reminders() {
     console.warn('push_plan query needs its index; scanning instead:', err.message);
     docs = (await db.collectionGroup('push_plan').get()).docs.filter((d) => (d.data().nextAt ?? Infinity) <= now);
   }
-  for (const doc of docs) {
-    stats.plans++;
-    const plan = doc.data();
-    const uid = uidOf(doc.ref);
-    const sentUpTo = plan.sentUpTo ?? now - LATE_LIMIT;
-    const due = (plan.items ?? []).filter((i) => i.at > sentUpTo && i.at <= now);
-    const fresh = due.filter((i) => now - i.at <= LATE_LIMIT);
-    stats.dropped += due.length - fresh.length;
-    if (fresh.length) {
-      const tokens = await tokensFor(uid, (t) => t.platform === 'web' && t.reminders);
-      for (const item of fresh) stats.reminders += await push(tokens, { ...item, tag: `reminder-${item.type}` });
-    }
-    const later = (plan.items ?? []).filter((i) => i.at > now).map((i) => i.at);
-    if (!DRY) await doc.ref.update({ sentUpTo: now, nextAt: later.length ? Math.min(...later) : 8.64e15 });
+  for (const doc of ownDocs(docs)) {
+    // One account's bad plan must not stop everyone else's reminders
+    try { await sendPlan(doc); }
+    catch (err) { stats.badPlans = (stats.badPlans ?? 0) + 1; console.error('plan failed', uidOf(doc.ref), err.message); }
   }
+}
+async function sendPlan(doc) {
+  stats.plans++;
+  const plan = doc.data();
+  const uid = uidOf(doc.ref);
+  // Written by the apps, so checked here: push data must be strings
+  const items = (Array.isArray(plan.items) ? plan.items : [])
+    .filter((i) => i && Number.isFinite(i.at) && typeof i.title === 'string')
+    .map((i) => ({ ...i, body: String(i.body ?? ''), route: String(i.route ?? 'today'), type: String(i.type ?? 'reminder') }));
+  const sentUpTo = plan.sentUpTo ?? now - LATE_LIMIT;
+  const due = items.filter((i) => i.at > sentUpTo && i.at <= now);
+  const fresh = due.filter((i) => now - i.at <= LATE_LIMIT);
+  stats.dropped += due.length - fresh.length;
+  if (fresh.length) {
+    const tokens = await tokensFor(uid, (t) => t.platform === 'web' && t.reminders);
+    for (const item of fresh) stats.reminders += await push(tokens, { ...item, tag: `reminder-${item.type}` });
+  }
+  const later = items.filter((i) => i.at > now).map((i) => i.at);
+  if (!DRY) await doc.ref.update({ sentUpTo: now, nextAt: later.length ? Math.min(...later) : 8.64e15 });
 }
 
 /* ── 2. Security alerts ──
@@ -198,7 +211,7 @@ async function alerts() {
   }
   // Per account, oldest first, so an incident is seen whole
   const byUid = new Map();
-  docs.forEach((d) => { const uid = uidOf(d.ref); byUid.set(uid, [...(byUid.get(uid) ?? []), d]); });
+  ownDocs(docs).forEach((d) => { const uid = uidOf(d.ref); byUid.set(uid, [...(byUid.get(uid) ?? []), d]); });
   for (const [uid, list] of byUid) {
     list.sort((a, b) => (a.data().at ?? 0) - (b.data().at ?? 0));
     const events = list.map((d) => ({ ref: d.ref, id: d.id, ...d.data() }));
@@ -315,7 +328,7 @@ async function invites() {
   }
   const today = new Date().toISOString().slice(0, 10);
   const counts = new Map();
-  for (const d of docs) {
+  for (const d of ownDocs(docs)) {
     const m = d.data();
     const uid = uidOf(d.ref);
     const done = (fields) => (DRY ? null : d.ref.update(fields).catch(() => {}));
@@ -426,6 +439,23 @@ async function copyTree(src, dst, writer) {
   return n;
 }
 
+/** copyTree, then make sure every write landed. BulkWriter's close() resolves even
+    when writes failed, and the callers delete the source next — so a failure has
+    to stop them. The request stays open and the next run tries again. */
+async function copyAll(src, dst) {
+  const w = db.bulkWriter();
+  const lost = [];
+  w.onWriteError((err) => {
+    if (err.failedAttempts < 5) return true;
+    lost.push(err.documentRef.path);
+    return false;
+  });
+  const n = await copyTree(src, dst, w);
+  await w.close();
+  if (lost.length) throw new Error(`${lost.length} of ${n} documents could not be copied — nothing was deleted`);
+  return n;
+}
+
 /** Anything stored under this document (itself or any collection below it)? */
 async function hasData(ref) {
   if ((await ref.get()).exists) return true;
@@ -481,9 +511,7 @@ async function accounts() {
         if (DRY) { console.log('would close', uid); continue; }
         console.log('closing', uid);
         await d.ref.set({ startedAt: Date.now() }, { merge: true });
-        const w = db.bulkWriter();
-        const copied = await copyTree(live, archive, w);
-        await w.close();
+        const copied = await copyAll(live, archive);
         await db.recursiveDelete(live);
         if (user) { await getAuth().updateUser(uid, { disabled: true }); await getAuth().revokeRefreshTokens(uid); }
         await report({ state: 'deleted', deletedAt: now, purgeAfter: now + KEEP_DAYS * DAY_MS, docs: copied, error: null });
@@ -507,9 +535,7 @@ async function accounts() {
         if (DRY) { console.log('would restore', uid); continue; }
         console.log('restoring', uid);
         await d.ref.set({ startedAt: Date.now() }, { merge: true });
-        const w = db.bulkWriter();
-        const copied = await copyTree(archive, live, w);
-        await w.close();
+        const copied = await copyAll(archive, live);
         await db.recursiveDelete(archive);
         await getAuth().updateUser(uid, { disabled: false }).catch((err) => { if (err.code !== 'auth/user-not-found') throw err; });
         await report({ state: 'active', restoredAt: now, docs: copied, purgeAfter: null, error: null });

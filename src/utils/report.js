@@ -16,7 +16,7 @@ import { incomeKind } from './finance';
 import { categoryOf, categoryMeta } from './categories';
 import { occurrencesBetween, occurrenceId, toKey, fromKey } from './recurring';
 import { isBill } from './bills';
-import { formatMoneyCompact } from './money';
+import { formatMoneyCompact, moneyScale } from './money';
 
 export const DEFAULT_REPORT = { day: 1 };
 export const getReportSettings = (settings) => {
@@ -135,7 +135,7 @@ export function reportHeadline({ income, spent, saved, given, spentChange, savin
   return `${parts.join(', ')}.`;
 }
 
-const sum = (list) => Math.round(list.reduce((s, x) => s + (Number(x.amount) || 0), 0) * 100) / 100;
+const sum = (list) => Math.round(list.reduce((s, x) => s + (Number(x.amount) || 0), 0) * moneyScale()) / moneyScale();
 
 function totals(transactions, income, { start, end }, rules) {
   const inWin = (e) => { const k = localDateKey(e.date); return k && k >= start && k < end; };
@@ -194,7 +194,7 @@ export function buildReport({ transactions = [], income = [], rules = {}, recurr
   const totalLimit = Number(budgets?.total) > 0 ? Number(budgets.total) : null;
 
   const biggest = cur.expenses.slice().sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0))[0] ?? null;
-  const left = Math.round((cur.income - cur.spent - cur.saved - cur.given) * 100) / 100;
+  const left = Math.round((cur.income - cur.spent - cur.saved - cur.given) * moneyScale()) / moneyScale();
 
   const spentChange = prev.spent > 0 ? Math.round(((cur.spent - prev.spent) / prev.spent) * 100) : null;
   const savingsRate = cur.income > 0 ? Math.round((cur.saved / cur.income) * 100) : null;

@@ -493,12 +493,12 @@
 :root[data-unslop] :is(.segmented, .tl-ranges) > button[aria-checked="true"] svg { color: var(--us-ink) !important; }
 
 /* Fields: a soft well; focus is one quiet ring in ink */
-:root[data-unslop] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not([style*="background: transparent"]) {
+:root[data-unslop] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.bare-field) {
   border-color: transparent !important;
   box-shadow: inset 0 0 0 1px var(--us-line) !important;
   border-radius: 10px !important;
 }
-:root[data-unslop] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not([style*="background: transparent"]):focus {
+:root[data-unslop] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.bare-field):focus {
   box-shadow: inset 0 0 0 1.5px var(--us-accent) !important;
 }
 :root[data-unslop] :is(input, select, textarea):focus-visible { outline: none !important; }

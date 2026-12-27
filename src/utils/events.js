@@ -8,6 +8,7 @@ import { categoryOf } from './categories';
 import { ESSENTIALS } from './report';
 import { isEmiEntry } from './moneyPlan';
 import { toKey, fromKey } from './recurring';
+import { moneyScale } from './money';
 
 const ALWAYS = new Set(['gifts', 'travel', 'shopping', 'food', 'entertainment', 'personal', 'family', 'other']);
 
@@ -26,7 +27,7 @@ export function countsForEvent(t, ev, rules = {}) {
 
 export function eventProgress(ev, transactions = [], rules = {}, todayKey) {
   const items = transactions.filter((t) => countsForEvent(t, ev, rules));
-  const spent = Math.round(items.reduce((s, t) => s + (Number(t.amount) || 0), 0) * 100) / 100;
+  const spent = Math.round(items.reduce((s, t) => s + (Number(t.amount) || 0), 0) * moneyScale()) / moneyScale();
   const limit = Number(ev.limit) || 0;
   const state = todayKey < ev.start ? 'upcoming' : todayKey > ev.end ? 'done' : 'on';
   const daysToGo = state === 'upcoming' ? Math.round((fromKey(ev.start) - fromKey(todayKey)) / 86400000) : 0;

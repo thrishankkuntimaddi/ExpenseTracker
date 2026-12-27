@@ -139,7 +139,7 @@ export default function StatementImport({ transactions = [], income = [], settin
               <div key={i.id} className="stmt-row" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 8, alignItems: 'center', padding: '8px 10px', borderTop: '1px solid var(--border)', opacity: i.include ? 1 : 0.5 }}>
                 <input type="checkbox" checked={i.include} onChange={(e) => update(i.id, { include: e.target.checked })} aria-label={`Include ${i.name}`} />
                 <div style={{ minWidth: 0 }}>
-                  <input value={i.name} onChange={(e) => update(i.id, { name: e.target.value })} aria-label="Name"
+                  <input className="bare-field" value={i.name} onChange={(e) => update(i.id, { name: e.target.value })} aria-label="Name"
                     style={{ width: '100%', border: 'none', background: 'transparent', boxShadow: 'none', padding: 0, fontSize: 13, fontWeight: 650, color: 'var(--text)', fontFamily: 'inherit', outline: 'none' }} />
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 3, fontSize: 11, color: 'var(--text-muted)' }}>
                     <span>{new Date(i.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>

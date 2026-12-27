@@ -24,10 +24,10 @@ export function incomeKindFlags(kind) {
 }
 
 /* ── Money arithmetic ──
-   Sum in integer paise so 0.1 + 0.2 style float error never accumulates. */
+   Sum in integer thousandths (exact for paise and for fils) so 0.1 + 0.2 style float error never accumulates. */
 export function sumAmounts(items, pick = (x) => x.amount) {
-  const paise = items.reduce((s, x) => s + Math.round((Number(pick(x)) || 0) * 100), 0);
-  return paise / 100;
+  const mils = items.reduce((s, x) => s + Math.round((Number(pick(x)) || 0) * 1000), 0);
+  return mils / 1000;
 }
 
 const byType = (type) => (t) => t.type === type;
@@ -103,7 +103,7 @@ export function computeStats(filtTxns, filtInc, personDebts, now = new Date()) {
   const balance = Math.round((
     pureIncome + totalBorrowed + totalRepaymentRec + externalProfit
     - (totalExpense - paidFromSavings) - totalSavings - totalLent - totalRepaidThem - totalGivenGift
-  ) * 100) / 100;
+  ) * 1000) / 1000;
 
   const totalSpend   = totalExpense + totalSavings + totalLent + totalRepaidThem + totalGivenGift;
   const wastePercent = totalSpend > 0 ? ((totalWaste / totalSpend) * 100).toFixed(1) : '0.0';

@@ -31,7 +31,7 @@ export default function CurrencyCard({ settings, transactions = [], income = [],
 
   function apply() {
     const rate = rateBetween(current, pending);
-    onPatchSettings?.({ currency: pending, ...(convertPlans && hasPlans ? convertSettingsMoney(settings, rate) : {}), ...convertHoldings(settings, rate) });
+    onPatchSettings?.({ currency: pending, ...(convertPlans && hasPlans ? convertSettingsMoney(settings, rate, pending) : {}), ...convertHoldings(settings, rate, pending) });
     entryCurrency.set(pending);
     setPending(null);
   }

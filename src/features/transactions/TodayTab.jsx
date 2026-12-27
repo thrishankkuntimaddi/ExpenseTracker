@@ -29,7 +29,7 @@ import { normaliseUi } from '../../utils/uiPrefs';
 import { useViewMonth, monthName } from '../../app/month';
 import { debtLedger, debtTotals } from '../../utils/debts';
 import MonthSwitcher from '../../components/MonthSwitcher';
-import { formatMoneyCompact, entryCurrency, formatEntryAmount } from '../../utils/money';
+import { formatMoneyCompact, entryCurrency, formatEntryAmount, moneyScale } from '../../utils/money';
 import EntryAmount from '../../components/EntryAmount';
 import BorrowAlerts from './BorrowAlerts';
 import { borrowAlerts } from '../../utils/borrowed';
@@ -219,7 +219,7 @@ export default function TodayTab(props) {
         {/* This month with friends' money in the accounts: Balance is what's actually there (the bank
             agrees), with your own part under it. Safe to spend and budgets stay on your own money. */}
         {isNow && held.withMe > 0
-          ? <Metric id="home-balance-held" label={tr("Balance")} value={Math.round(((stats?.balance ?? 0) + held.withMe) * 100) / 100}
+          ? <Metric id="home-balance-held" label={tr("Balance")} value={Math.round(((stats?.balance ?? 0) + held.withMe) * moneyScale()) / moneyScale()}
               sub={`${formatAmount(stats?.balance ?? 0)} ${tr("yours")}`} />
           : <Metric label={tr("Balance")} value={stats?.balance ?? 0} />}
       </div>
@@ -279,7 +279,7 @@ export default function TodayTab(props) {
     <form className="home-add card" onSubmit={submitQuick} style={{ padding: '6px 6px 6px 14px', marginBottom: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Zap size={16} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-        <input id="home-quick-entry" value={quick} onChange={(e) => setQuick(e.target.value)} autoComplete="off" enterKeyHint="done"
+        <input id="home-quick-entry" className="bare-field" value={quick} onChange={(e) => setQuick(e.target.value)} autoComplete="off" enterKeyHint="done"
           placeholder={t('Quick entry — "chai 20 vada 15"')} aria-label={tr("Quick entry: name and amount — several at once is fine")}
           style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', boxShadow: 'none', outline: 'none', color: 'var(--text)', fontSize: 15, padding: '8px 0', fontFamily: 'inherit' }} />
         <button type="submit" disabled={!preview} style={{ padding: '8px 14px', border: 'none', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', background: preview ? 'var(--accent)' : 'var(--surface2)', color: preview ? '#fff' : 'var(--text-muted)', cursor: preview ? 'pointer' : 'default' }}>

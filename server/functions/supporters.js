@@ -49,7 +49,9 @@ export const razorpayWebhook = onRequest({ secrets: [RAZORPAY_WEBHOOK_SECRET], r
     res.status(200).send('ok');
   } catch (e) {
     console.error('razorpay credit failed', p?.id, e.message);
-    res.status(200).send('not credited');   // 200: Razorpay shouldn't retry a payment we can't map
+    // A payment we can't map: retrying won't help. Anything else (database down): let Razorpay retry
+    if (e.message === 'bad credit') res.status(200).send('not credited');
+    else res.status(500).send('retry');
   }
 });
 

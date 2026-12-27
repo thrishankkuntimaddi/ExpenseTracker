@@ -28,7 +28,7 @@ export function shiftMonth(key, n) {
   const d = new Date(y, m - 1 + n, 1);
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
 }
-const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = (n) => Math.round((n + Number.EPSILON) * 1000) / 1000;
 
 /**
  * Carry-in per month, for every month from startMonth to upToMonth.

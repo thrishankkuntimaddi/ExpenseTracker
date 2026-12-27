@@ -41,6 +41,11 @@ describe('parseBackup', () => {
     expect(p.settings).toEqual({ theme: 'light', budgets: { total: 20000 } });
     expect(p.skipped).toEqual({});
   });
+  it('keeps when an entry was logged — account balances count back-dated entries by it', () => {
+    const p = parseBackup(JSON.stringify({ transactions: [{ ...txn, createdAt: 1790000000000 }], income: [] }));
+    expect(p.transactions[0].createdAt).toBe(1790000000000);
+    expect(p.transactions[0].updatedAt).toBeUndefined();
+  });
   it('still reads old v1 exports (transactions, income, settings only)', () => {
     const p = parseBackup(JSON.stringify({ transactions: [txn], income: [inc], settings: { theme: 'monoflow' } }));
     expect(p.version).toBe(1);

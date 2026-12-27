@@ -9,7 +9,7 @@ import { useId, useMemo, useState } from 'react';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis, YAxis, ReferenceDot } from 'recharts';
 import { remainingTimeline, RANGES } from '../../../utils/timeline';
-import { formatMoneyCompact } from '../../../utils/money';
+import { formatMoneyCompact, moneyScale } from '../../../utils/money';
 import BigAmount from '../../../components/BigAmount';
 import { toKey } from '../../../utils/recurring';
 
@@ -30,7 +30,7 @@ export default function BalanceTimeline({ transactions = [], incomeWithCarry = [
   // Today: the app's own balance (several currencies are valued at today's rates there)
   const today = monthBalance ?? tl.end;   // another month on screen: still today's balance here
   const shown = point ? point.value : today;
-  const change = !point && tl.lastMonth != null ? Math.round((today - tl.lastMonth) * 100) / 100 : null;
+  const change = !point && tl.lastMonth != null ? Math.round((today - tl.lastMonth) * moneyScale()) / moneyScale() : null;
   const up = (change ?? 0) >= 0;
   // Colourless like the glass: graphite (light) / near-white (dark), fading into a soft fill under the line
   const line = dark ? '#E5E5EA' : '#3A3A3C';

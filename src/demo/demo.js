@@ -2,7 +2,7 @@
 // Sample data lives in memory only (this tab); nothing is sent anywhere.
 // The flag sits in sessionStorage, so a reload keeps the demo and closing
 // the tab ends it.
-import { toKey } from '../utils/recurring';
+import { toKey, occurrenceId } from '../utils/recurring';
 
 export const DEMO_UID = '__demo__';
 const FLAG = 'et_demo';
@@ -41,16 +41,18 @@ export function demoSeed(now = new Date()) {
     const d = new Date(now.getFullYear(), now.getMonth() - monthsBack, day, h);
     return d > now ? null : d;
   };
-  const T = (mb, day, name, amount, extra = {}) => { const d = at(mb, day); if (d) txns.push({ id: id(), type: 'expense', name, amount, date: d.toISOString(), month: toKey(d).slice(0, 7), ...extra }); };
+  // The entry a bill's payment makes: linked to its rule, so Bills shows it as paid
+  const paidBy = (rule, d) => ({ id: occurrenceId(rule, toKey(d)), recurringId: rule });
+  const T = (mb, day, name, amount, extra = {}) => { const d = at(mb, day); if (d) txns.push({ id: id(), type: 'expense', name, amount, date: d.toISOString(), month: toKey(d).slice(0, 7), ...(extra.rule ? paidBy(extra.rule, d) : extra) }); };
   for (let mb = 2; mb >= 0; mb--) {
     const s = at(mb, 1, 10);
-    if (s) income.push({ id: id(), name: 'Salary', amount: 62000, date: s.toISOString(), month: toKey(s).slice(0, 7) });
-    T(mb, 5, 'House rent', 15000); T(mb, 7, 'Bike loan EMI', 3800); T(mb, 3, 'Netflix', 199); T(mb, 9, 'Electricity bill', 1100 + mb * 140);
+    if (s) income.push({ ...paidBy('r-salary', s), name: 'Salary', amount: 62000, date: s.toISOString(), month: toKey(s).slice(0, 7) });
+    T(mb, 5, 'House rent', 15000, { rule: 'r-rent' }); T(mb, 7, 'Bike loan EMI', 3800, { rule: 'r-emi' }); T(mb, 3, 'Netflix', 199); T(mb, 9, 'Electricity bill', 1100 + mb * 140);
     T(mb, 2, 'Groceries', 2600); T(mb, 16, 'Groceries', 2100); T(mb, 6, 'Petrol', 1500); T(mb, 19, 'Petrol', 1400);
     T(mb, 4, 'Swiggy', 380); T(mb, 11, 'Zomato', 520); T(mb, 13, 'Chai & snacks', 60); T(mb, 14, 'Movie', 650);
     T(mb, 12, 'Uber', 240); T(mb, 21, 'Dinner out', 1400); T(mb, 24, 'Amazon', 1800 - mb * 300); T(mb, 8, 'Medicines', 450);
     const sip = at(mb, 2, 9);
-    if (sip) txns.push({ id: id(), type: 'savings', name: 'Nifty index SIP', amount: 5000, savingsType: 'sip', platform: 'Groww', date: sip.toISOString(), month: toKey(sip).slice(0, 7) });
+    if (sip) txns.push({ ...paidBy('r-sip', sip), type: 'savings', name: 'Nifty index SIP', amount: 5000, savingsType: 'sip', platform: 'Groww', date: sip.toISOString(), month: toKey(sip).slice(0, 7) });
   }
   const lent = at(0, 3);
   if (lent) txns.push({ id: id(), type: 'person', direction: 'lent', name: 'Ravi', amount: 1200, date: lent.toISOString(), month: toKey(lent).slice(0, 7) });

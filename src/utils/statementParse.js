@@ -121,7 +121,7 @@ export function rowsToLines(rows) {
     if (amount > 0 && !dir && balance != null && prevBalance != null) dir = balance < prevBalance ? 'out' : 'in';
     if (balance != null) prevBalance = balance;
     if (!(amount > 0) || !dir) continue;
-    lines.push({ date, desc, amount: Math.round(amount * 100) / 100, dir, balance });
+    lines.push({ date, desc, amount: Math.round(amount * 1000) / 1000, dir, balance });
   }
   return { lines, header: true };
 }

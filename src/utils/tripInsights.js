@@ -1,10 +1,11 @@
 // ─── Trip insights: budget pace, the trip's story, timing ────────
 // Pure helpers over a trip ({ startDate, endDate, budget, expenses, members })
 // and its computeTripSummary(). Dates are 'YYYY-MM-DD'.
+import { roundMoney } from './money';
+
 const DAY = 86400000;
 const day = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00`) : null);
 const keyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const round = (n) => Math.round(n * 100) / 100;
 
 /** Where the trip is in time: upcoming (in N days), on (day X of Y), done, or undated. */
 export function tripTiming(trip, today = new Date()) {
@@ -23,14 +24,14 @@ export function budgetPace(trip, total, today = new Date()) {
   const budget = Number(trip?.budget) || 0;
   if (budget <= 0) return null;
   const timing = tripTiming(trip, today);
-  const left = round(budget - total);
+  const left = roundMoney(budget - total, trip?.currency);
   const used = total / budget;
   let perDayLeft = null, perDaySoFar = null, projected = null;
   if (timing.phase === 'on') {
-    perDaySoFar = round(total / timing.day);
+    perDaySoFar = roundMoney(total / timing.day, trip?.currency);
     const daysToGo = timing.daysLeft + 1;            // today still counts
-    perDayLeft = round(Math.max(0, left) / daysToGo);
-    projected = round(perDaySoFar * timing.length);
+    perDayLeft = roundMoney(Math.max(0, left) / daysToGo, trip?.currency);
+    projected = roundMoney(perDaySoFar * timing.length, trip?.currency);
   }
   const tone = used >= 1 ? 'over' : used >= 0.85 || (projected != null && projected > budget * 1.05) ? 'tight' : 'ok';
   return { budget, spent: total, left, used, perDayLeft, perDaySoFar, projected, tone, timing };
@@ -42,7 +43,7 @@ export function tripStory(trip, summary) {
   if (!rows.length) return null;
   const names = Object.fromEntries((trip.members ?? []).map((m) => [m.id, m.name]));
   const byDay = {};
-  rows.forEach((e) => { const k = String(e.date || trip.startDate || '').slice(0, 10) || 'undated'; byDay[k] = round((byDay[k] ?? 0) + Number(e.amount)); });
+  rows.forEach((e) => { const k = String(e.date || trip.startDate || '').slice(0, 10) || 'undated'; byDay[k] = roundMoney((byDay[k] ?? 0) + Number(e.amount), trip?.currency); });
   const days = Object.entries(byDay).filter(([k]) => k !== 'undated').sort(([a], [b]) => a.localeCompare(b)).map(([date, amount]) => ({ date, amount }));
   const biggest = rows.reduce((a, b) => (Number(b.amount) > Number(a.amount) ? b : a));
   const topPayer = (summary?.members ?? []).slice().sort((a, b) => b.paid - a.paid)[0];
@@ -54,7 +55,7 @@ export function tripStory(trip, summary) {
     biggest: { title: biggest.title, amount: Number(biggest.amount), by: names[biggest.paidBy] ?? '' },
     topPayer: topPayer && topPayer.paid > 0 ? { name: topPayer.name, paid: topPayer.paid, share: summary.total ? topPayer.paid / summary.total : 0 } : null,
     priciestDay,
-    perPersonPerDay: round((summary?.total ?? 0) / n / nDays),
+    perPersonPerDay: roundMoney((summary?.total ?? 0) / n / nDays, trip?.currency),
     count: rows.length,
   };
 }

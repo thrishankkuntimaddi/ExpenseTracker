@@ -10,6 +10,7 @@ import { fieldStyle } from '../../components/formTokens';
 import { ACCOUNT_KINDS, ACCOUNT_TAGS, ACCOUNT_COLORS, BANKS } from '../../utils/accounts';
 import { KIND_ICON } from '../../components/accountChoice';
 import { t as tr } from '../../i18n';
+import { moneyScale } from '../../utils/money';
 
 const chip = (on) => ({
   display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 20, fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
@@ -31,7 +32,7 @@ export default function AccountModal({ account, isDefault = false, color: newCol
   const [color, setColor] = useState(Number(account?.color) || newColor);
   const [limit, setLimit] = useState(account?.limit ? String(account.limit) : '');
   const shown = account ? (account.kind === 'card' ? -account.balance : account.balance) : null;
-  const [balance, setBalance] = useState(shown != null ? String(Math.round(shown * 100) / 100) : '');
+  const [balance, setBalance] = useState(shown != null ? String(Math.round(shown * moneyScale()) / moneyScale()) : '');
   const [makeDefault, setMakeDefault] = useState(isDefault);
   const [custom, setCustom] = useState(account?.tag && !ACCOUNT_TAGS.includes(account.tag));
 
@@ -109,7 +110,7 @@ export default function AccountModal({ account, isDefault = false, color: newCol
       <Field label={kind === 'card' ? tr('Due right now') : tr('Balance right now')} hint={editing
         ? tr('Change it to match your bank app — entries from today on keep counting from there.')
         : kind === 'card' ? tr('What you owe on the card today. 0 if it’s clear.') : tr('What your bank app shows today. Entries from now on move it.')}>
-        <input id="acct-balance" inputMode="decimal" value={balance} onChange={(e) => { const v = e.target.value.replace(/,/g, ''); if (v === '' || /^-?\d*\.?\d{0,2}$/.test(v)) setBalance(v); }} placeholder="0" style={{ ...fieldStyle, fontSize: 16, fontWeight: 750 }} />
+        <input id="acct-balance" inputMode="decimal" value={balance} onChange={(e) => { const v = e.target.value.replace(/,/g, ''); if (v === '' || /^-?\d*\.?\d{0,3}$/.test(v)) setBalance(v); }} placeholder="0" style={{ ...fieldStyle, fontSize: 16, fontWeight: 750 }} />
       </Field>
 
       {kind === 'card' && (

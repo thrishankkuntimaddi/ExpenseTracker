@@ -23,6 +23,7 @@
 import { localDateKey } from './dateHelpers';
 import { sumAmounts } from './finance';
 import { toKey, fromKey } from './recurring';
+import { moneyScale } from './money';
 
 export const RESP_PLANS = [
   { key: 'anytime', label: 'When I can',  hint: 'Pay any amount, any time' },
@@ -57,7 +58,7 @@ export function respProgress(resp, transactions = [], todayKey = toKey(new Date(
     .sort((a, b) => new Date(b.date) - new Date(a.date));
   const paid = sumAmounts(payments);
   const total = Number(resp.total) || 0;
-  const remaining = Math.max(0, Math.round((total - paid) * 100) / 100);
+  const remaining = Math.max(0, Math.round((total - paid) * moneyScale()) / moneyScale());
   const month = todayKey.slice(0, 7);
   const paidThisMonth = sumAmounts(payments.filter((t) => localDateKey(t.date)?.slice(0, 7) === month));
   const fromSavings = sumAmounts(payments.filter((t) => t.paidFrom === 'savings'));
@@ -71,7 +72,7 @@ export function respProgress(resp, transactions = [], todayKey = toKey(new Date(
     monthlyTarget = Math.ceil(leftAtStart / monthsUntil(todayKey, resp.dueBy));
   }
   monthlyTarget = Math.min(monthlyTarget, remaining + paidThisMonth);
-  const dueThisMonth = Math.max(0, Math.round((monthlyTarget - paidThisMonth) * 100) / 100);
+  const dueThisMonth = Math.max(0, Math.round((monthlyTarget - paidThisMonth) * moneyScale()) / moneyScale());
 
   // At the current pace: months left (monthly plans) / late (dated plans)
   const monthsLeft = resp.plan === 'monthly' && Number(resp.monthly) > 0 && remaining > 0 ? Math.ceil(remaining / Number(resp.monthly)) : null;
@@ -92,10 +93,10 @@ export function respSummary(list = [], transactions = [], todayKey = toKey(new D
   return {
     rows,
     count: rows.length,
-    remaining: Math.round(rows.reduce((s, r) => s + r.remaining, 0) * 100) / 100,
+    remaining: Math.round(rows.reduce((s, r) => s + r.remaining, 0) * moneyScale()) / moneyScale(),
     total: rows.reduce((s, r) => s + r.total, 0),
     paid: rows.reduce((s, r) => s + r.paid, 0),
-    dueThisMonth: Math.round(rows.reduce((s, r) => s + r.dueThisMonth, 0) * 100) / 100,
+    dueThisMonth: Math.round(rows.reduce((s, r) => s + r.dueThisMonth, 0) * moneyScale()) / moneyScale(),
     paidThisMonth: rows.reduce((s, r) => s + r.paidThisMonth, 0),
     next: rows.find((r) => r.remaining > 0) ?? null,
   };

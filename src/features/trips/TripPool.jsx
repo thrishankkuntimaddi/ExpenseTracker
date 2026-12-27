@@ -10,7 +10,7 @@
 import { useState } from 'react';
 import { HandCoins, Plus, Trash2, X } from 'lucide-react';
 import { formatDateShort } from '../../utils/dateHelpers';
-import { currencySymbol } from '../../utils/money';
+import { currencySymbol, roundMoney } from '../../utils/money';
 import { t as tr } from '../../i18n';
 
 const label = { fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 };
@@ -33,7 +33,7 @@ export default function TripPool({ summary: s, trip, members, unitOf, myId, myUn
   // Wallets this account may record a handover for (the holder's own wallet never pays in)
   const fromUnits = form ? s.units.filter((u) => u.id !== holderUnit && (isOwner || holderUnit === myUnit || u.id === myUnit)) : [];
   const chosen = fromUnits.filter((u) => !form.off.has(u.id));
-  const each = form ? Math.round((Number(form.amount) || 0) * 100) / 100 : 0;
+  const each = form ? roundMoney(form.amount, trip.currency) : 0;
   const ready = !!holderUnit && each > 0 && chosen.length > 0;
 
   function submit(e) {

@@ -23,7 +23,7 @@ import { fieldStyle } from '../../components/formTokens';
 import { useShell } from '../../app/shellContext';
 import { generateId } from '../../utils/storage';
 import { formatAmount, todayInputValue, dateInputToISO, isoToMonth } from '../../utils/dateHelpers';
-import { currencySymbol } from '../../utils/money';
+import { currencySymbol, moneyScale } from '../../utils/money';
 import { computeGoalProgress, isGoalOpen } from '../../utils/goals';
 import { planTotals, isPlan } from '../../utils/goalPlans';
 import { accountFields } from '../../utils/accounts';
@@ -195,7 +195,7 @@ function PlanCard({ plan, transactions, onItems, onEdit, onLog, onSave, onFinish
   const t = planTotals(live);
   const saved = computeGoalProgress({ ...plan, target: t.est || 1, linked: true }, transactions).saved;
   const pct = t.est > 0 ? Math.min(100, Math.round((t.boughtEst / t.est) * 100)) : 0;
-  const over = Math.round((t.spent - t.boughtEst) * 100) / 100;
+  const over = Math.round((t.spent - t.boughtEst) * moneyScale()) / moneyScale();
 
   return (
     <div id={`plan-${plan.id}`} className="card" style={{ padding: 14 }}>

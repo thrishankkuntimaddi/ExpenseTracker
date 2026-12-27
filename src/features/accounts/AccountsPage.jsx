@@ -24,6 +24,7 @@ import Portal from '../../components/Portal';
 import { useEscape } from '../../hooks/useEscape';
 import { t as tr } from '../../i18n';
 import { getCarrySettings } from '../../utils/carryForward';
+import { moneyScale } from '../../utils/money';
 
 const GROUP_TITLES = { bank: 'Bank accounts', cash: 'Cash', card: 'Credit cards' };
 
@@ -45,14 +46,14 @@ export default function AccountsPage({ transactions = [], income = [], settings,
   const showGap = b.setUp && Math.abs(gap) >= 0.01 && gapHidden !== String(gap);
   const carry = getCarrySettings(settings);
   function trustAccounts() {
-    onPatchSettings({ carryForward: { ...carry, opening: Math.round(((Number(carry.opening) || 0) - gap) * 100) / 100 } });
+    onPatchSettings({ carryForward: { ...carry, opening: Math.round(((Number(carry.opening) || 0) - gap) * moneyScale()) / moneyScale() } });
     shell?.toast?.({ text: tr('Home now matches your accounts'), sign: 'check' });
   }
   function closeGap() {
     const acc = b.accounts.find((a) => a.id === defaultId);
     if (!acc) return;
     onPatchSettings((prev) => {
-      const list = materialise(transactions, income, prev, todayKey).map((a) => (a.id === defaultId ? { ...a, opening: Math.round(((Number(a.opening) || 0) + gap) * 100) / 100 } : a));
+      const list = materialise(transactions, income, prev, todayKey).map((a) => (a.id === defaultId ? { ...a, opening: Math.round(((Number(a.opening) || 0) + gap) * moneyScale()) / moneyScale() } : a));
       return { accounts: list };
     });
     shell?.toast?.({ text: `${gap > 0 ? '+' : '−'}${formatAmount(Math.abs(gap))} → ${accountLabel(acc)}`, sign: 'check' });

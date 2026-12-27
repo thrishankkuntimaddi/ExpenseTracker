@@ -11,6 +11,7 @@ import { upcomingBills, dueLabel } from './bills';
 import { toKey, fromKey } from './recurring';
 import { computeStats } from './finance';
 import { computeCarryForward } from './carryForward';
+import { moneyScale } from './money';
 
 export const WIDGET_DEFAULTS = { headline: 'safe', chart: true, theme: 'light' };
 
@@ -28,7 +29,7 @@ export function widgetData({ transactions = [], income = [], settings = {}, rule
   const live = transactions.filter((t) => !t.isCarryForward), liveIn = income.filter((i) => !i.isCarryForward);
   const inMonth = (list) => list.filter((x) => localMonthKey(x.date) === monthKey);
   const carried = computeCarryForward({ transactions: live, income: liveIn, settings, upToMonth: monthKey })[monthKey]?.amount ?? 0;
-  const balance = Math.round((computeStats(inMonth(live), inMonth(liveIn), {}).balance + carried) * 100) / 100;
+  const balance = Math.round((computeStats(inMonth(live), inMonth(liveIn), {}).balance + carried) * moneyScale()) / moneyScale();
 
   // The big number, as chosen in Profile → Widgets (without a budget: the balance)
   let headline = prefs.headline;
@@ -75,7 +76,7 @@ export function widgetData({ transactions = [], income = [], settings = {}, rule
 export function queuedEntries(items = []) {
   const transactions = [], income = [], ids = [];
   for (const it of Array.isArray(items) ? items : []) {
-    const amount = Math.round((Number(it?.amount) || 0) * 100) / 100;
+    const amount = Math.round((Number(it?.amount) || 0) * moneyScale()) / moneyScale();
     if (!it?.id) continue;
     ids.push(String(it.id));                       // even a bad one leaves the queue
     if (!(amount > 0)) continue;

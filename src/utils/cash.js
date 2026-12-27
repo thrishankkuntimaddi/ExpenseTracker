@@ -6,6 +6,7 @@
 //   cash withdrawn − cash spent.
 import { sumAmounts } from './finance';
 import { localMonthKey } from './dateHelpers';
+import { moneyScale } from './money';
 
 export const isWithdrawal = (t) => t?.type === 'cash';
 /** Spending paid in cash: expenses, and money given to someone */
@@ -25,7 +26,7 @@ export function cashSummary(transactions = [], monthKey = null) {
     used: withdrawals.length + spends.length > 0,
     withdrawn,
     spent,
-    inHand: Math.round((withdrawn - spent) * 100) / 100,
+    inHand: Math.round((withdrawn - spent) * moneyScale()) / moneyScale(),
     monthSpent: monthKey ? sumAmounts(spends.filter((t) => localMonthKey(t.date) === monthKey)) : 0,
   };
 }

@@ -7,6 +7,7 @@
 import { localDateKey } from './dateHelpers';
 import { entryKind, ENTRY_KINDS } from './entryKinds';
 import { toKey, fromKey } from './recurring';
+import { moneyScale } from './money';
 
 export const RANGES = [
   { key: '1M', label: '1M', days: 30 },
@@ -16,7 +17,7 @@ export const RANGES = [
   { key: 'ALL', label: 'All', days: null },
 ];
 
-const paise = (n) => Math.round((Number(n) || 0) * 100);
+const paise = (n) => Math.round((Number(n) || 0) * moneyScale());
 const addDays = (key, n) => { const d = fromKey(key); d.setDate(d.getDate() + n); return toKey(d); };
 
 /** Per day: { cash, saved } change in paise. */
@@ -72,12 +73,12 @@ export function balanceTimeline(transactions = [], income = [], { range = '3M', 
   while (k <= last) {
     const d = days.get(k);
     if (d) { cash += d.cash; saved += d.saved; }
-    if (i % step === 0 || k === last) points.push({ key: k, value: (cash + (withSavings ? saved : 0)) / 100 });
+    if (i % step === 0 || k === last) points.push({ key: k, value: (cash + (withSavings ? saved : 0)) / moneyScale() });
     k = addDays(k, 1); i += 1;
   }
-  const start = points[0].value - (() => { const d = days.get(from); return d ? (d.cash + (withSavings ? d.saved : 0)) / 100 : 0; })();
+  const start = points[0].value - (() => { const d = days.get(from); return d ? (d.cash + (withSavings ? d.saved : 0)) / moneyScale() : 0; })();
   const end = points[points.length - 1].value;
-  const change = Math.round((end - start) * 100) / 100;
+  const change = Math.round((end - start) * moneyScale()) / moneyScale();
   return { points, start, end, change, pct: Math.abs(start) >= 1 ? Math.round((change / Math.abs(start)) * 1000) / 10 : null, from, to: last };
 }
 
@@ -85,7 +86,7 @@ export function balanceTimeline(transactions = [], income = [], { range = '3M', 
 export function netBetween(transactions, income, fromKey_, toKey_) {
   let p = 0;
   dailyChanges(transactions, income).forEach((d, k) => { if (k >= fromKey_ && k <= toKey_) p += d.cash; });
-  return p / 100;
+  return p / moneyScale();
 }
 
 /**
@@ -115,7 +116,7 @@ export function remainingTimeline(transactions = [], incomeWithCarry = [], { ran
   while (k <= to) {
     if (k.endsWith('-01')) run = 0;   // a new month: its balance starts afresh
     run += days.get(k) ?? 0;
-    values.set(k, run / 100);
+    values.set(k, run / moneyScale());
     k = addDays(k, 1);
   }
   const all = [...values.entries()].filter(([key]) => key >= from).map(([key, value]) => ({ key, value }));
@@ -130,7 +131,7 @@ export function remainingTimeline(transactions = [], incomeWithCarry = [], { ran
     // outside the range: work it out from that month's own entries
     let p = 0;
     days.forEach((v, key) => { if (key.slice(0, 7) === prevKey.slice(0, 7) && key <= prevKey) p += v; });
-    lastMonth = keys[0] <= prevKey ? p / 100 : null;
+    lastMonth = keys[0] <= prevKey ? p / moneyScale() : null;
   }
   return { points, end: values.get(to) ?? 0, from, to, lastMonth };
 }

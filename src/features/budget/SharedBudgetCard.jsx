@@ -97,7 +97,7 @@ function BudgetCard({ budget, shared, monthKey, onModal }) {
   const cur = budget.currency || getDisplayCurrency();
   const money = (n) => formatMoney(n, cur);
   const todayKey = toKey(new Date());
-  const pace = paceFor(c.spent, monthKey, todayKey);
+  const pace = paceFor(c.spent, monthKey, todayKey, budget.currency);
   const [y, m] = monthKey.split('-').map(Number);
   const pacePct = pace ? (Number(todayKey.slice(8)) / new Date(y, m, 0).getDate()) * 100 : null;
   const color = c.over ? 'var(--expense)' : c.pct > 0.85 ? 'var(--waste)' : pace && c.limit && pace.projected > c.limit ? 'var(--lent)' : 'var(--income)';

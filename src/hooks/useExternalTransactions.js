@@ -184,6 +184,7 @@ export function useExternalTransactions(uid, reportError) {
       if (netBalance > 0) {
         // PROFIT → Income tab
         settlementType = 'income';
+        settlementId = primaryIncome?.id ?? settlementId;   // the entry that exists, if the linked one is gone
         const incomeData = {
           id: settlementId,
           name: persons,
@@ -216,6 +217,7 @@ export function useExternalTransactions(uid, reportError) {
       } else if (netBalance < 0) {
         // LOSS → Expense tab
         settlementType = 'expense';
+        settlementId = primaryTxn?.id ?? settlementId;
         const expenseData = {
           id: settlementId,
           name: paidByMe ? (sessionName?.trim() || 'Billing') : `External – ${persons}`,

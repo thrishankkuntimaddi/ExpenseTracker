@@ -10,6 +10,7 @@ import Portal from './Portal';
 import { useEscape } from '../hooks/useEscape';
 
 import { t as tr } from '../i18n';
+import { moneyScale } from '../utils/money';
 /* ── Parse text block: "[Day/Date] Name Amount" per line ── */
 function parseEntries(text, selectedMonth) {
   if (!text || !selectedMonth) return [];
@@ -25,7 +26,7 @@ function parseEntries(text, selectedMonth) {
       if (tokens.length < 2) return null;
 
       const lastToken = tokens[tokens.length - 1];
-      const amount = Math.round(parseFloat(lastToken) * 100) / 100;
+      const amount = Math.round(parseFloat(lastToken) * moneyScale()) / moneyScale();
       if (isNaN(amount) || amount <= 0) return null;
 
       let nameTokens = tokens.slice(0, tokens.length - 1);

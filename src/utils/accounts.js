@@ -43,6 +43,7 @@ import { computeStats } from './finance';
 import { computeCarryForward } from './carryForward';
 import { toKey, fromKey } from './recurring';
 import { heldEffects, heldByAccount } from './held';
+import { moneyScale } from './money';
 
 export const MAIN = 'main';
 export const CASH = 'cash';
@@ -62,8 +63,8 @@ export const ACCOUNT_COLORS = {
 };
 export const colorOf = (acc, dark = false) => ACCOUNT_COLORS[dark ? 'dark' : 'light'][((Number(acc?.color) || 1) - 1) % 8];
 
-const paise = (n) => Math.round((Number(n) || 0) * 100);
-const r2 = (p) => Math.round(p) / 100 || 0;   // never -0
+const paise = (n) => Math.round((Number(n) || 0) * moneyScale());
+const r2 = (p) => Math.round(p) / moneyScale() || 0;   // never -0
 const addDays = (key, n) => { const d = fromKey(key); d.setDate(d.getDate() + n); return toKey(d); };
 
 /** Display name: "HDFC ••4521" / nickname. */
@@ -254,7 +255,7 @@ export function homeBalance(transactions, income, settings, todayKey) {
  */
 export function balanceGap(transactions, income, settings, todayKey, b = accountBalances(transactions, income, settings, todayKey)) {
   if (!b.setUp) return 0;
-  return Math.round((homeBalance(transactions, income, settings, todayKey) - (b.total - b.held)) * 100) / 100;
+  return Math.round((homeBalance(transactions, income, settings, todayKey) - (b.total - b.held)) * moneyScale()) / moneyScale();
 }
 
 /** "Leave it" on the gap note: remembered per amount, so a new gap shows again. */
@@ -387,12 +388,12 @@ export function accountTimeline(transactions = [], income = [], settings = {}, {
     GROUPS.forEach((g) => { pt[`g_${g.key}`] = 0; });
     series.forEach(({ a, vals }) => {
       const v = vals.get(k) ?? 0;
-      pt[a.id] = v / 100;
-      pt[`g_${a.kind}`] += v / 100;
-      pt.total += v / 100;
+      pt[a.id] = v / moneyScale();
+      pt[`g_${a.kind}`] += v / moneyScale();
+      pt.total += v / moneyScale();
     });
-    pt.total = Math.round(pt.total * 100) / 100;
-    GROUPS.forEach((g) => { pt[`g_${g.key}`] = Math.round(pt[`g_${g.key}`] * 100) / 100; });
+    pt.total = Math.round(pt.total * moneyScale()) / moneyScale();
+    GROUPS.forEach((g) => { pt[`g_${g.key}`] = Math.round(pt[`g_${g.key}`] * moneyScale()) / moneyScale(); });
     points.push(pt);
   }
   const groups = GROUPS.filter((g) => shown.some((a) => a.kind === g.key));
@@ -405,7 +406,7 @@ export function accountEntries(accountId, transactions = [], income = [], settin
   const out = [];
   const run = (list, source) => list.forEach((e) => {
     const hit = entryEffects(e, source, settings, ids).find((x) => x.id === accountId);
-    if (hit) out.push({ entry: e, source, p: hit.p / 100 });
+    if (hit) out.push({ entry: e, source, p: hit.p / moneyScale() });
   });
   run(transactions, 'transaction');
   run(income, 'income');
@@ -415,7 +416,7 @@ export function accountEntries(accountId, transactions = [], income = [], settin
     const name = move.kind === 'in' ? `${holding.person}'s money — kept`
       : move.kind === 'move' ? `${holding.person}'s money — moved`
       : move.via === 'person' ? `${holding.person}'s money — via ${move.viaName}` : `${holding.person}'s money — given back`;
-    out.push({ entry: { id: `${move.id}${p > 0 ? '+' : '-'}`, name, amount: Math.abs(p) / 100, date: move.date, note: move.note, heldId: holding.id }, source: 'held', p: p / 100 });
+    out.push({ entry: { id: `${move.id}${p > 0 ? '+' : '-'}`, name, amount: Math.abs(p) / moneyScale(), date: move.date, note: move.note, heldId: holding.id }, source: 'held', p: p / moneyScale() });
   });
   return out.sort((a, b) => new Date(b.entry.date) - new Date(a.entry.date));
 }

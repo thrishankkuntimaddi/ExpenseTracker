@@ -19,10 +19,10 @@
 // A settlement inside one wallet (fromUnit === toUnit) is the partner paying
 // back what the other covered — e.g. Hanudeep repaying Muza after the trip.
 import { sumAmounts } from './finance';
-import { formatMoney } from './money';
+import { formatMoney, moneyScale, roundMoney } from './money';
 import { inferCategory, categoryMeta } from './categories';
 
-const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = (n) => Math.round((n + Number.EPSILON) * 1000) / 1000;   // sums only: exact for every currency
 
 /** A "unit" settles as one wallet: a pay-group, or a single member. */
 export function unitIdOf(member) {
@@ -42,15 +42,16 @@ export function buildUnits(members = []) {
 }
 
 /** Equal split of one expense: { memberId: shareAmount } (last member absorbs rounding). */
-export function expenseShares(expense, members = []) {
+export function expenseShares(expense, members = [], currency) {
+  const scale = moneyScale(currency);
   const ids = (expense.splitAmong?.length ? expense.splitAmong : members.map((m) => m.id))
     .filter((id) => members.some((m) => m.id === id));
   if (!ids.length) return {};
-  const paise = Math.round((Number(expense.amount) || 0) * 100);
+  const paise = Math.round((Number(expense.amount) || 0) * scale);
   const base = Math.floor(paise / ids.length);
   const remainder = paise - base * ids.length;
   const out = {};
-  ids.forEach((id, i) => { out[id] = (base + (i < remainder ? 1 : 0)) / 100; });
+  ids.forEach((id, i) => { out[id] = (base + (i < remainder ? 1 : 0)) / scale; });
   return out;
 }
 
@@ -59,10 +60,11 @@ export function expenseShares(expense, members = []) {
  * balances: { unitId: net }  (+ = should receive, − = owes)
  * @returns [{ from, to, amount }]
  */
-export function settleTransfers(balances) {
+export function settleTransfers(balances, currency) {
+  const scale = moneyScale(currency);
   const debtors = [], creditors = [];
   Object.entries(balances).forEach(([id, v]) => {
-    const p = Math.round(v * 100);
+    const p = Math.round(v * scale);
     if (p < 0) debtors.push({ id, p: -p });
     else if (p > 0) creditors.push({ id, p });
   });
@@ -72,7 +74,7 @@ export function settleTransfers(balances) {
   let i = 0, j = 0;
   while (i < debtors.length && j < creditors.length) {
     const pay = Math.min(debtors[i].p, creditors[j].p);
-    if (pay > 0) out.push({ from: debtors[i].id, to: creditors[j].id, amount: pay / 100 });
+    if (pay > 0) out.push({ from: debtors[i].id, to: creditors[j].id, amount: pay / scale });
     debtors[i].p -= pay; creditors[j].p -= pay;
     if (debtors[i].p === 0) i++;
     if (creditors[j].p === 0) j++;
@@ -87,7 +89,7 @@ export function settleTransfers(balances) {
  * are still open are assumed to be handled by its lead — the member who paid
  * the most (the one "responsible" for the others).
  */
-function walletInside(unit, memberRows, settlements) {
+function walletInside(unit, memberRows, settlements, currency) {
   const ids = unit.memberIds;
   const net = Object.fromEntries(memberRows.filter((r) => ids.includes(r.id)).map((r) => [r.id, round2(r.paid - r.share)]));
   const lead = memberRows.filter((r) => ids.includes(r.id)).sort((a, b) => b.paid - a.paid)[0]?.id ?? ids[0];
@@ -101,7 +103,7 @@ function walletInside(unit, memberRows, settlements) {
     else if (s.toUnit === unit.id) net[pick(s.toMember)] = round2(net[pick(s.toMember)] - amt);
   });
   net[lead] = round2(net[lead] - unit.remaining);
-  return { lead, transfers: settleTransfers(net) };
+  return { lead, transfers: settleTransfers(net, currency) };
 }
 
 export const isAdvance = (s) => s?.kind === 'advance';
@@ -159,9 +161,9 @@ export function computeTripSummary(trip) {
   const usedFrom = {};   // payer's wallet → wallet → its share of what that payer paid
   members.forEach((m) => { paid[m.id] = 0; share[m.id] = 0; });
   expenses.forEach((e) => {
-    if (paid[e.paidBy] !== undefined) paid[e.paidBy] = round2(paid[e.paidBy] + (Number(e.amount) || 0));
+    if (paid[e.paidBy] !== undefined) paid[e.paidBy] = round2(paid[e.paidBy] + roundMoney(e.amount, trip?.currency));
     const from = unitOfMember[e.paidBy];
-    Object.entries(expenseShares(e, members)).forEach(([id, v]) => {
+    Object.entries(expenseShares(e, members, trip?.currency)).forEach(([id, v]) => {
       share[id] = round2(share[id] + v);
       if (!from) return;
       const row = (usedFrom[from] ??= {});
@@ -187,7 +189,7 @@ export function computeTripSummary(trip) {
     const advancedIn = sumAmounts(advances.filter((s) => s.toUnit === u.id));
     const row = { ...u, paid: uPaid, share: uShare, net, settledOut, settledIn, advancedOut, advancedIn, remaining, isGroup: u.memberIds.length > 1 };
     if (row.isGroup) {
-      const inside = walletInside(row, memberRows, settlements);
+      const inside = walletInside(row, memberRows, settlements, trip?.currency);
       row.lead = inside.lead;
       row.inside = inside.transfers.map((t) => ({ ...t, fromName: memberName[t.from], toName: memberName[t.to] }));
     }
@@ -195,7 +197,7 @@ export function computeTripSummary(trip) {
   });
 
   const total = sumAmounts(expenses);
-  const transfers = settleTransfers(Object.fromEntries(unitRows.map((u) => [u.id, u.remaining])));
+  const transfers = settleTransfers(Object.fromEntries(unitRows.map((u) => [u.id, u.remaining])), trip?.currency);
   const unitName = Object.fromEntries(unitRows.map((u) => [u.id, u.name]));
   const outstanding = sumAmounts(transfers);
   const settledTotal = sumAmounts(repaid);
@@ -209,7 +211,7 @@ export function computeTripSummary(trip) {
 
   return {
     total, count: expenses.length,
-    perHead: members.length ? round2(total / members.length) : 0,
+    perHead: members.length ? roundMoney(total / members.length, trip?.currency) : 0,
     members: memberRows, units: unitRows, categories,
     transfers: transfers.map((t) => ({ ...t, fromName: unitName[t.from], toName: unitName[t.to] })),
     outstanding, settledTotal, collectedTotal,

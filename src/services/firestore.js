@@ -9,6 +9,7 @@ import { db } from "./firebase";
 import { syncCollection } from "./deltaSync";
 import { BACKUP_COLLECTIONS, buildBackup } from "../utils/backup";
 import { noteSnapshot, reportListenError } from "./sync";
+import { currencyOf, roundMoney } from "../utils/money";
 
 /* ── Document refs ── */
 const userRef      = (uid)          => doc(db, "users", uid);
@@ -20,15 +21,12 @@ const incDocRef    = (uid, id)      => doc(db, "users", uid, "income", id);
 /* ── Strip undefined values (Firestore rejects them) and normalise money ── */
 const MONEY_FIELDS = ["amount", "wasteAmount", "settlement"];
 
-export function roundMoney(n) {
-  return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
-}
-
-function clean(obj) {
+// Rounded to what the entry's own currency holds (3 decimals for dinars)
+function clean(obj, currency = currencyOf(obj)) {
   return Object.fromEntries(
     Object.entries(obj)
       .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => [k, MONEY_FIELDS.includes(k) && typeof v === "number" ? roundMoney(v) : v])
+      .map(([k, v]) => [k, MONEY_FIELDS.includes(k) && typeof v === "number" ? roundMoney(v, currency) : v])
   );
 }
 
@@ -152,7 +150,7 @@ export async function updateTransaction(uid, txn, removed = []) {
   await updateDoc(txnRef(uid, id), {
     ...removals(data, removed),
     ...clean(data),
-    wasteAmount: wasteAmount === undefined ? deleteField() : roundMoney(wasteAmount),
+    wasteAmount: wasteAmount === undefined ? deleteField() : roundMoney(wasteAmount, currencyOf(txn)),
     updatedAt: serverTimestamp(),
   });
 }
@@ -454,7 +452,7 @@ function buildTrashItem(itemType, originalData) {
     deletedAt: new Date().toISOString(),
   };
 
-  return clean(item);
+  return clean(item, currencyOf(originalData));
 }
 
 export async function moveToRecentlyDeleted(uid, itemType, originalData) {
@@ -531,7 +529,9 @@ export function subscribeToRecurring(uid, onData) {
 
 export async function upsertRecurringRule(uid, rule) {
   const { id, ...data } = rule;
-  await setDoc(recurringDocRef(uid, id), { ...clean(data), updatedAt: serverTimestamp() }, { merge: true });
+  // A field given as undefined was cleared (end date, category …): merging would keep the old value
+  const cleared = Object.fromEntries(Object.keys(data).filter((k) => data[k] === undefined).map((k) => [k, deleteField()]));
+  await setDoc(recurringDocRef(uid, id), { ...clean(data), ...cleared, updatedAt: serverTimestamp() }, { merge: true });
 }
 
 /** Partial update (e.g. advance lastHandledKey after posting/skipping). */

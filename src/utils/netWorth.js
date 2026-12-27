@@ -9,6 +9,7 @@ import { respSummary } from './responsibilities';
 import { computeCarryForward } from './carryForward';
 import { localMonthKey } from './dateHelpers';
 import { accountsSetUp, accountBalances, accountLabel } from './accounts';
+import { moneyScale } from './money';
 
 const amt = (t) => Number(t?.amount) || 0;
 
@@ -24,7 +25,7 @@ export function netWorth({ transactions = [], income = [], settings = {}, todayK
   const carry = computeCarryForward({ transactions: live, income: liveIn, settings, upToMonth: monthKey })[monthKey];
   const carried = carry?.amount ?? 0;
   const monthStats = computeStats(inMonth(live), inMonth(liveIn), {});
-  const stats = { balance: Math.round((monthStats.balance + carried) * 100) / 100 };
+  const stats = { balance: Math.round((monthStats.balance + carried) * moneyScale()) / moneyScale() };
   const balanceHint = carried
     ? 'This month’s money in − out, plus last month’s leftover — the Balance on Home'
     : 'This month’s money in − out — the Balance on Home';
@@ -64,7 +65,7 @@ export function netWorth({ transactions = [], income = [], settings = {}, todayK
     ...(resp.remaining > 0 ? [{ key: 'resp', label: 'Responsibilities left', value: resp.remaining, auto: true, hint: 'What is still to clear in Responsibilities', link: 'responsibilities' }] : []),
     ...manual.filter((i) => i.kind === 'liability').map((i) => ({ key: i.id, label: i.name, value: Number(i.value), id: i.id })),
   ];
-  const total = (l) => Math.round(l.reduce((s, x) => s + x.value, 0) * 100) / 100;
+  const total = (l) => Math.round(l.reduce((s, x) => s + x.value, 0) * moneyScale()) / moneyScale();
   const a = total(assets), l = total(liabilities);
-  return { assets, liabilities, totalAssets: a, totalLiabilities: l, netWorth: Math.round((a - l) * 100) / 100 };
+  return { assets, liabilities, totalAssets: a, totalLiabilities: l, netWorth: Math.round((a - l) * moneyScale()) / moneyScale() };
 }

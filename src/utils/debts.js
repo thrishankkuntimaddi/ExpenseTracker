@@ -10,6 +10,7 @@
 //   borrowed   you took money, owe it back             income isBorrowed      (or legacy person/borrowed)
 //   paid_back  you returned money you borrowed         transaction person/repaid
 import { incomeKind } from './finance';
+import { moneyScale } from './money';
 
 export const DEBT_MOVES = {
   lent:      { label: 'Lent',      hint: 'You gave money — they’ll return it', tone: 'lent',          sign: +1 },
@@ -43,7 +44,7 @@ export function debtEntryFields(move) {
   }
 }
 
-const paise = (n) => Math.round((Number(n) || 0) * 100);
+const paise = (n) => Math.round((Number(n) || 0) * moneyScale());
 const norm = (name) => String(name ?? '').trim().toLowerCase();
 
 /**
@@ -69,11 +70,11 @@ export function debtLedger(transactions = [], income = []) {
     entries.sort((a, b) => new Date(b.date) - new Date(a.date));
     const theyOwe = sums.lent - sums.got_back;
     const iOwe = sums.borrowed - sums.paid_back;
-    const net = (theyOwe - iOwe) / 100;
+    const net = (theyOwe - iOwe) / moneyScale();
     return {
       key, name, net,
-      theyOwe: Math.max(0, theyOwe) / 100, iOwe: Math.max(0, iOwe) / 100,
-      lent: sums.lent / 100, gotBack: sums.got_back / 100, borrowed: sums.borrowed / 100, paidBack: sums.paid_back / 100,
+      theyOwe: Math.max(0, theyOwe) / moneyScale(), iOwe: Math.max(0, iOwe) / moneyScale(),
+      lent: sums.lent / moneyScale(), gotBack: sums.got_back / moneyScale(), borrowed: sums.borrowed / moneyScale(), paidBack: sums.paid_back / moneyScale(),
       entries, lastDate: entries[0]?.date ?? null, settled: Math.abs(net) < 0.005,
     };
   }).sort((a, b) => Math.abs(b.net) - Math.abs(a.net) || new Date(b.lastDate) - new Date(a.lastDate));

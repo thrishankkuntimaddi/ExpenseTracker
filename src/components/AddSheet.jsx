@@ -32,7 +32,7 @@ import { useAccountChoice, rememberAccount } from './accountChoice';
 import { DEBT_MOVES, DEBT_MOVE_KEYS, debtEntryFields, debtLedger } from '../utils/debts';
 import { CHECK_OPTIONS } from '../utils/borrowed';
 import { isGoalOpen } from '../utils/goals';
-import { CURRENCY_GROUPS, CURRENCY_NAMES, currencySymbol, getDisplayCurrency, formatMoney, entryCurrency } from '../utils/money';
+import { CURRENCY_GROUPS, CURRENCY_NAMES, currencySymbol, getDisplayCurrency, formatMoney, entryCurrency, roundMoney } from '../utils/money';
 import { rateBetween } from '../services/rates';
 import ScanButton from './ScanButton';
 
@@ -244,7 +244,7 @@ function AmountField({ value, onChange, tone, onEnter, id = 'add-amount', shown 
           ))}
         </select>
       </label>
-      <input id={id} value={value} inputMode="decimal" autoComplete="off" enterKeyHint="done" placeholder="0" aria-label={tr("Amount")}
+      <input id={id} className="bare-field" value={value} inputMode="decimal" autoComplete="off" enterKeyHint="done" placeholder="0" aria-label={tr("Amount")}
         onChange={(e) => { const v = e.target.value.replace(/,/g, ''); if (v === '' || /^\d*\.?\d{0,3}$/.test(v)) onChange(v); }}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onEnter?.(); } }}
         style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', boxShadow: 'none', outline: 'none', fontSize: 32, fontWeight: 800, color: `var(--${tone})`, fontFamily: 'inherit', padding: '6px 0', letterSpacing: '-0.02em' }} />
@@ -514,7 +514,7 @@ function DebtForm({ transactions = [], income = [], settings, onAdd, onAddIncome
     setName(p.name);
     // The ledger is in the display currency; offer it in the currency being entered
     const per = currency === getDisplayCurrency() ? 1 : (rateBetween(currency, getDisplayCurrency()) || 1);
-    if ((move === 'got_back' || move === 'paid_back') && !amount) setAmount(String(Math.round((Math.abs(p.net) / per) * 100) / 100));
+    if ((move === 'got_back' || move === 'paid_back') && !amount) setAmount(String(roundMoney(Math.abs(p.net) / per, currency)));
     document.getElementById('add-amount')?.focus();
   }
 

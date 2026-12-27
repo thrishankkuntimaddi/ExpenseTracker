@@ -33,7 +33,7 @@ import { HeaderAction } from '../../components/Page';
 import EntryAmount from '../../components/EntryAmount';
 import HelpButton from '../../tour/HelpButton';
 import BigAmount from '../../components/BigAmount';
-import { formatMoneyCompact } from '../../utils/money';
+import { formatMoneyCompact, moneyScale } from '../../utils/money';
 
 import { t as tr } from '../../i18n';
 import { useShell } from '../../app/shellContext';
@@ -56,7 +56,7 @@ export default function HistoryTab({
   const plain = (row) => Object.fromEntries(Object.entries(row).filter(([k]) => !k.startsWith('_')));
   function setWaste(row, amount, quiet = false) {
     const prev = row.wasteAmount;
-    const v = Math.round(Math.min(Number(row.amount) || 0, Math.max(0, Number(amount) || 0)) * 100) / 100;
+    const v = Math.round(Math.min(Number(row.amount) || 0, Math.max(0, Number(amount) || 0)) * moneyScale()) / moneyScale();
     onUpdateTransaction?.({ ...plain(row), wasteAmount: v > 0 ? v : undefined });
     if (!quiet) shell?.toast?.({
       text: v > 0 ? `${formatAmount(v)} ${tr('of')} ${row.name} ${tr('marked wasted')}` : `${row.name} — ${tr('not wasted')}`,
@@ -394,7 +394,7 @@ function WasteModal({ row, onSave, onClose }) {
       </Field>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         {[[1, tr('All of it')], [0.75, '¾'], [0.5, '½'], [0.25, '¼'], [0, tr('None')]].map(([f, l]) => {
-          const amt = Math.round(total * f * 100) / 100;
+          const amt = Math.round(total * f * moneyScale()) / moneyScale();
           return <button key={l} type="button" onClick={() => setV(String(amt))} style={chip(n === amt)}>{l}{f > 0 && f < 1 ? ` · ${formatAmount(amt)}` : ''}</button>;
         })}
       </div>

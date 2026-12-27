@@ -1,7 +1,8 @@
 // Values typed or pasted into a Sheet (components/Sheet.jsx).
+import { roundMoney } from './money';
 
 /** "120+80*2" → 280 · "1,200" → 1200 · invalid → NaN */
-export function evalAmount(text) {
+export function evalAmount(text, currency) {
   const t = String(text ?? '').replace(/[₹$€£¥₩₫₱₦₪฿,\s]|[A-Z]{3}/g, '');
   if (!t) return NaN;
   if (!/^[\d.+\-*/]+$/.test(t) || /^[+*/]|[+\-*/]$/.test(t) || /[+\-*/]{2}/.test(t)) return NaN;
@@ -21,7 +22,7 @@ export function evalAmount(text) {
     op = next; i++; acc = num();
   }
   const total = terms.reduce((s, x) => s + x, 0);
-  return Number.isFinite(total) ? Math.round(total * 100) / 100 : NaN;
+  return Number.isFinite(total) ? roundMoney(total, currency) : NaN;
 }
 
 /** "14/10/2026", "2026-10-14", "14-10-26" → "2026-10-14" (or '' if not a date) */

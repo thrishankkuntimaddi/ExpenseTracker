@@ -109,6 +109,17 @@ export function currencySymbol(code = display) {
 /** How many decimals a currency uses (JPY 0, INR 2, KWD 3). */
 export const currencyDecimals = (code = display) => formatter(isCurrency(code) ? code : display, {}).resolvedOptions().maximumFractionDigits;
 
+/* Dinars and rials divide into 1,000; everything else is kept to 2 decimals
+   (yen too: converted amounts carry them, formatting drops them). */
+const THREE_DECIMALS = new Set(['KWD', 'OMR', 'BHD', 'JOD']);
+/** Smallest units kept in one unit of the currency: 100, or 1000 for KWD, OMR, BHD, JOD. */
+export const moneyScale = (code = display) => (THREE_DECIMALS.has(isCurrency(code) ? code : display) ? 1000 : 100);
+/** Round to what the currency can hold. */
+export function roundMoney(n, code = display) {
+  const s = moneyScale(code);
+  return Math.round(((Number(n) || 0) + Number.EPSILON) * s) / s;
+}
+
 /**
  * An entry's amount as it was paid — "$10.00 · ≈₹830.00" for an entry in
  * another currency (a view from utils/fx.js), plain "₹830.00" otherwise.

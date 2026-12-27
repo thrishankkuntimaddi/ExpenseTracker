@@ -13,6 +13,7 @@
 import { localDateKey } from './dateHelpers';
 import { debtMoveOf } from './debts';
 import { toKey, fromKey } from './recurring';
+import { moneyScale } from './money';
 
 export const CHECK_OPTIONS = [
   { key: 'week',      label: 'In a week' },
@@ -21,7 +22,7 @@ export const CHECK_OPTIONS = [
 ];
 const UNEXPLAINED_DAYS = 14;   // a quick payback is asked about for two weeks, then dropped
 
-const paise = (n) => Math.round((Number(n) || 0) * 100);
+const paise = (n) => Math.round((Number(n) || 0) * moneyScale());
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 const addDays = (key, n) => { const d = fromKey(key); d.setDate(d.getDate() + n); return toKey(d); };
 
@@ -52,7 +53,7 @@ function outflowBetween(transactions, from, to, lender) {
     if (t.type === 'person' && t.direction === 'repaid' && norm(t.name) === lender) return;
     p += paise(t.amount);
   });
-  return p / 100;
+  return p / moneyScale();
 }
 
 /**
@@ -88,7 +89,7 @@ export function borrowings(transactions = [], income = []) {
       }
       out.push({
         entry: b.entry, source: b.source, lender, name: b.entry.name.trim(),
-        amount: paise(b.entry.amount) / 100, outstanding: owed / 100,
+        amount: paise(b.entry.amount) / moneyScale(), outstanding: owed / moneyScale(),
         day: b.day, checkDay: checkDateOf(b.entry), repaidDay,
       });
     });

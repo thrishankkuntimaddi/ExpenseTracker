@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { monthBills } from '../bills';
 import { demoSeed, DEMO_USER, isDemoUser } from '../../demo/demo';
 
 describe('demo data', () => {
@@ -16,6 +17,11 @@ describe('demo data', () => {
     expect(d.settings.budgets.total).toBeGreaterThan(0);
     expect(d.settings.goals).toHaveLength(1);
     expect(d.rules.map((r) => r.kind).sort()).toEqual(['expense', 'expense', 'income', 'savings']);
+  });
+  it('bills already paid show as paid, not skipped', () => {
+    const ids = new Set([...d.transactions, ...d.income].map((e) => e.id));
+    const { items } = monthBills(d.rules, ids, '2026-11', '2026-11-12');
+    expect(items.map((i) => i.status)).toEqual(['paid', 'paid', 'paid']);
   });
   it('the demo user is never a real account', () => {
     expect(isDemoUser(DEMO_USER)).toBe(true);

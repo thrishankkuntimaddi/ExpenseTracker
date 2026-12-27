@@ -75,7 +75,7 @@ export default function MoveMoneyModal({ settings, balances, from: startFrom, to
       <ArrowDown size={16} style={{ color: 'var(--text-muted)', alignSelf: 'center' }} />
       <AccountPicker id="move-to" label="To" value={to} onChange={setTo} settings={settings} exclude={from} />
       <Field label={tr('Amount')}>
-        <input id="move-amount" inputMode="decimal" autoFocus value={amount} onChange={(e) => { const v = e.target.value.replace(/,/g, ''); if (v === '' || /^\d*\.?\d{0,2}$/.test(v)) setAmount(v); }}
+        <input id="move-amount" inputMode="decimal" autoFocus value={amount} onChange={(e) => { const v = e.target.value.replace(/,/g, ''); if (v === '' || /^\d*\.?\d{0,3}$/.test(v)) setAmount(v); }}
           onKeyDown={(e) => { if (e.key === 'Enter') save(); }} placeholder="0" style={{ ...fieldStyle, fontSize: 18, fontWeight: 800 }} />
       </Field>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 150px', gap: 8 }}>

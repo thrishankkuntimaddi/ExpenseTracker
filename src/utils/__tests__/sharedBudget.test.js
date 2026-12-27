@@ -33,7 +33,8 @@ describe('my spending for a shared budget', () => {
   });
 
   it('same totals are recognised (nothing to write)', () => {
-    expect(sameSpend({ total: 10, cats: { a: 10 } }, { total: 10.001, cats: { a: 10 } })).toBe(true);
+    expect(sameSpend({ total: 10, cats: { a: 10 } }, { total: 10.0001, cats: { a: 10 } })).toBe(true);
+    expect(sameSpend({ total: 10, cats: { a: 10 } }, { total: 10.001, cats: { a: 10.001 } })).toBe(false);   // one fils (KWD) is a real change
     expect(sameSpend({ total: 10, cats: { a: 10 } }, { total: 10, cats: { b: 10 } })).toBe(false);
     expect(sameSpend(null, { total: 0, cats: {} })).toBe(false);
   });

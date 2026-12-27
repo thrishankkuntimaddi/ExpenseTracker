@@ -12,6 +12,7 @@ import { categoryOf } from './categories';
 import { ESSENTIALS } from './report';
 import { incomeKind } from './finance';
 import { translatable } from '../i18n';
+import { moneyScale } from './money';
 
 export const PLAN_LIMITS = { essentials: 40, lifestyle: 20, emis: 30, investments: 20, leftover: 10 };
 export const EMERGENCY_MONTHS = 6;
@@ -37,7 +38,7 @@ export function isEmiEntry(t, rules = {}) {
   return categoryOf(t, rules) !== 'insurance';
 }
 
-const amt = (x) => Math.round((Number(x?.amount) || 0) * 100);
+const amt = (x) => Math.round((Number(x?.amount) || 0) * moneyScale());
 
 /** `sel` is a month ('YYYY-MM') or a window { start, end } of date keys (end not included). */
 const matcher = (sel) => {
@@ -66,7 +67,7 @@ export function bucketTotals(transactions = [], sel, rules = {}) {
     if (ESSENTIALS.has(c)) paise.essentials += amt(t);
     else paise.lifestyle += amt(t);
   }
-  return Object.fromEntries(Object.entries(paise).map(([k, v]) => [k, v / 100]));
+  return Object.fromEntries(Object.entries(paise).map(([k, v]) => [k, v / moneyScale()]));
 }
 
 /** What each bucket's share means, in a few words. */
@@ -100,7 +101,7 @@ export function emergencyCover(transactions = [], monthKey, rules = {}) {
     if (t.type === 'savings') return s + amt(t);
     if (t.type === 'expense' && t.paidFrom === 'savings') return s - amt(t);
     return s;
-  }, 0) / 100;
+  }, 0) / moneyScale();
   const months = [monthKey, ...prevMonths(monthKey, 3)]
     .map((k) => { const b = bucketTotals(transactions, k, rules); return b.essentials + b.emis; })
     .filter((v) => v > 0);
@@ -123,11 +124,11 @@ export function computeMoneyPlan({ transactions = [], income = [], monthKey, win
   const inSel = matcher(sel);
   const received = income
     .filter((i) => inSel(i) && !i.isCarryForward && incomeKind(i) === 'income')
-    .reduce((s, i) => s + amt(i), 0) / 100;
+    .reduce((s, i) => s + amt(i), 0) / moneyScale();
   const inflow = incomeBase != null && incomeBase > 0 ? incomeBase : received;
   const b = bucketTotals(transactions, sel, rules);
   const out = b.essentials + b.lifestyle + b.emis + b.investments;
-  const leftover = Math.round((inflow - out) * 100) / 100;
+  const leftover = Math.round((inflow - out) * moneyScale()) / moneyScale();
   const pctOf = (v) => (inflow > 0 ? (v / inflow) * 100 : 0);
 
   const rows = BUCKETS.map((meta) => {

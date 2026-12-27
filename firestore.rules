@@ -506,8 +506,10 @@ service cloud.firestore {
 
       // Owner-only for every other subcollection (external_transactions,
       // recently_deleted, devices, …). Rules are OR'd, so the validated
-      // collections above are excluded here.
-      match /{collection}/{rest=**} {
+      // collections above are excluded here. One level only: the notifier finds
+      // push_plan, security_events and outbox by collection name, so a deeper
+      // path must not be able to pass for another account's.
+      match /{collection}/{docId} {
         allow read, write: if isOwner(userId)
           && !(collection in ['transactions', 'income', 'recurring', 'trips', 'security_events', 'outbox']);
       }

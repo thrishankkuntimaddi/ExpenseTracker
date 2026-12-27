@@ -101,7 +101,7 @@ export function parsePayment(n) {
   const account = text.match(ACCOUNT)?.[1];
   const bank = app === 'SMS' ? bankOf(n.title, n.text) : null;
   return {
-    amount: Math.round(amount * 100) / 100,
+    amount: Math.round(amount * 1000) / 1000,
     direction,
     payee,
     source: bank ? `${bank} SMS` : app,
