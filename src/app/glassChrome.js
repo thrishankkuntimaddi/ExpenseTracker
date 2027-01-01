@@ -76,11 +76,11 @@ export function startGlassChrome() {
 // so touches get the press from here: the control sinks the moment the
 // finger lands (class lg-press), stays down while held, and springs back
 // with a slight overshoot when it lifts (lens.css). Tiles that open a page
-// wait a beat (~130 ms) so the spring is seen before the page changes.
+// wait a beat (~60 ms) so the spring is seen before the page changes.
 const PRESSABLE = 'button, a[href], [role="button"], .explore-card, .home-tile, .hist-row, .settings-row-btn, .add-kind, .reminder-tile, .dcard';
 const NAV_TILES = '.explore-card, .home-tile, .reminder-tile';
-const MIN_DOWN = 110;      // ms a quick tap stays pressed, so it is visible
-const NAV_DELAY = 130;     // ms before a tile opens its page
+const MIN_DOWN = 80;       // ms a quick tap stays pressed, so it is visible
+const NAV_DELAY = 60;      // ms before a tile opens its page
 
 function startPressFeedback() {
   if (typeof window === 'undefined') return;

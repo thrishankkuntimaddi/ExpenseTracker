@@ -102,7 +102,7 @@
       .sp-front { transform: translateZ(7px); padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; }
       .sp-back  { transform: rotateY(180deg) translateZ(1px); display: flex; align-items: center; justify-content: center; }
       .sp-back::before { content: ''; position: absolute; left: 0; right: 0; top: 34px; height: 30px; background: rgba(0,0,0,.55); }
-      .sp-back span { font: 600 13px/1 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--sp-sub); letter-spacing: .3em; margin-top: 40px; }
+      .sp-back span { font: 600 13px/1 -apple-system, 'Inter', system-ui, sans-serif; color: var(--sp-sub); letter-spacing: .3em; margin-top: 40px; }
       /* Specular light sweeping across the glass */
       .sp-front::after { content: ''; position: absolute; inset: -40%;
         background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.75) 50%, transparent 60%);
@@ -112,8 +112,8 @@
       .sp-logo { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
       .sp-chip { width: 38px; height: 28px; border-radius: 6px;
         background: linear-gradient(135deg, #F5D27A, #C9952B 60%, #F1C75B); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.6); }
-      .sp-name { font: 700 20px/1.2 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--sp-text); letter-spacing: -.01em; }
-      .sp-num  { font: 500 12px/1 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--sp-sub); letter-spacing: .28em; }
+      .sp-name { font: 700 20px/1.2 -apple-system, 'Inter', system-ui, sans-serif; color: var(--sp-text); letter-spacing: -.01em; }
+      .sp-num  { font: 500 12px/1 -apple-system, 'Inter', system-ui, sans-serif; color: var(--sp-sub); letter-spacing: .28em; }
 
       /* Coins orbiting on a tilted ring */
       .sp-orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
@@ -134,8 +134,8 @@
 
       /* Title + progress */
       .sp-title { margin-top: 104px; text-align: center; animation: sp-rise .9s cubic-bezier(.16,1,.3,1) .7s both; }
-      .sp-title strong { display: block; font: 700 22px/1.2 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--sp-text); letter-spacing: -.02em; }
-      .sp-title span   { display: block; margin-top: 4px; font: 500 13px/1.4 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--sp-sub); }
+      .sp-title strong { display: block; font: 700 22px/1.2 -apple-system, 'Inter', system-ui, sans-serif; color: var(--sp-text); letter-spacing: -.02em; }
+      .sp-title span   { display: block; margin-top: 4px; font: 500 13px/1.4 -apple-system, 'Inter', system-ui, sans-serif; color: var(--sp-sub); }
       .sp-bar { width: 140px; height: 3px; margin: 18px auto 0; border-radius: 99px; overflow: hidden; background: rgba(127,127,140,.2); }
       .sp-bar::after { content: ''; display: block; height: 100%; width: 40%; border-radius: inherit;
         background: linear-gradient(90deg, #6366F1, #A855F7); animation: sp-load 1.2s ease-in-out infinite; }
@@ -205,11 +205,11 @@
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient%20id='x'%20x1='0'%20x2='1'%3E%3Cstop%20offset='0'%20stop-color='#f00'/%3E%3Cstop%20offset='1'%20stop-color='#000'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='y'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='#0f0'/%3E%3Cstop%20offset='1'%20stop-color='#000'/%3E%3C/linearGradient%3E%3Cfilter%20id='s'%3E%3CfeGaussianBlur%20stdDeviation='3.5'/%3E%3C/filter%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='url(#x)'/%3E%3Crect%20width='100'%20height='100'%20fill='url(#y)'%20style='mix-blend-mode:screen'/%3E%3Crect%20x='9'%20y='9'%20width='82'%20height='82'%20rx='16'%20fill='rgb(128,128,0)'%20filter='url(#s)'/%3E%3C/svg%3E" preserveAspectRatio="none" result="map" />
-        <feDisplacementMap in="SourceGraphic" in2="map" scale="38" xChannelSelector="R" yChannelSelector="G" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" />
       </filter>
       <filter id="liquid-glass-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient%20id='x'%20x1='0'%20x2='1'%3E%3Cstop%20offset='0'%20stop-color='#f00'/%3E%3Cstop%20offset='1'%20stop-color='#000'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='y'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='#0f0'/%3E%3Cstop%20offset='1'%20stop-color='#000'/%3E%3C/linearGradient%3E%3Cfilter%20id='s'%3E%3CfeGaussianBlur%20stdDeviation='3.5'/%3E%3C/filter%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='url(#x)'/%3E%3Crect%20width='100'%20height='100'%20fill='url(#y)'%20style='mix-blend-mode:screen'/%3E%3Crect%20x='9'%20y='9'%20width='82'%20height='82'%20rx='16'%20fill='rgb(128,128,0)'%20filter='url(#s)'/%3E%3C/svg%3E" preserveAspectRatio="none" result="map" />
-        <feDisplacementMap in="SourceGraphic" in2="map" scale="38" xChannelSelector="R" yChannelSelector="G" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
     <div id="app-splash" role="status" aria-label="Loading Expense Tracker">

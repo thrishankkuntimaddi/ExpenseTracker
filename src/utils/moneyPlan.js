@@ -18,7 +18,7 @@ export const PLAN_LIMITS = { essentials: 40, lifestyle: 20, emis: 30, investment
 export const EMERGENCY_MONTHS = 6;
 
 export const BUCKETS = [
-  { key: 'essentials',  label: 'Essentials',  hint: 'Rent, groceries, bills, fuel, health', tone: 'accent' },
+  { key: 'essentials',  label: 'Essentials',  hint: 'Rent, groceries, bills, fuel, health', tone: 'lent' },
   { key: 'lifestyle',   label: 'Lifestyle',   hint: 'Eating out, shopping, outings, gifts', tone: 'external' },
   { key: 'emis',        label: 'EMIs & loans', hint: 'Instalments, responsibilities, paying back', tone: 'expense' },
   { key: 'investments', label: 'Investments', hint: 'SIPs, deposits, anything saved', tone: 'savings' },

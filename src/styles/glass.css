@@ -37,7 +37,7 @@
   --lg-lens-blur-clear:   blur(10px) saturate(140%);
   --lg-lens-rim-color:    rgba(255, 255, 255, 0.58);
   --lg-lens-rim:          1px solid var(--lg-lens-rim-color);
-  --lg-spec-top:     inset 0 1.5px 0 0 rgba(255, 255, 255, 0.85);
+  --lg-spec-top:     inset 0 0.5px 0 0 rgba(255, 255, 255, 0.85);
   --lg-spec-bottom:  inset 0 -1px 0 0 rgba(255, 255, 255, 0.25);
   --lg-inner-glow:   inset 0 0 18px 0 rgba(255, 255, 255, 0.16);
   --lg-elevation:    0 12px 32px -4px rgba(0, 0, 0, 0.18);
@@ -54,9 +54,9 @@
   /* Typography & icons */
   --lg-text-primary:   #0A0A0C;
   --lg-text-secondary: rgba(10, 10, 12, 0.65);
-  --lg-text-tertiary:  rgba(10, 10, 12, 0.45);
-  --lg-tint:           #0A0A0C;                    /* Liquid Glass is colourless: the tint is the label colour */
-  --lg-tint-accent:    rgba(120, 120, 128, 0.16);
+  --lg-text-tertiary:  rgba(10, 10, 12, 0.54);
+  --lg-tint:           var(--accent);              /* the glass is colourless; what you can act on is blue */
+  --lg-tint-accent:    rgba(0, 113, 227, 0.11);
   --lg-pill-active:    rgba(255, 255, 255, 0.42);
   --lg-icon-glow:      none;
 
@@ -70,10 +70,8 @@
 
   /* Wallpaper the glass sits on */
   --lg-wall-base: #EEF0F6;
-  --lg-wall-1: rgba(122, 178, 255, 0.55);   /* sky */
-  --lg-wall-2: rgba(255, 184, 150, 0.50);   /* peach */
-  --lg-wall-3: rgba(186, 164, 255, 0.45);   /* lavender */
-  --lg-wall-4: rgba(132, 226, 196, 0.42);   /* mint */
+  --lg-wall-1: rgba(100, 170, 255, 0.30);   /* sky, top */
+  --lg-wall-3: rgba(150, 150, 255, 0.16);   /* indigo, bottom */
 
   /* ── App tokens, mapped onto Liquid Glass ── */
   --bg:        transparent;
@@ -98,24 +96,25 @@
   --border-dark:  rgba(60, 60, 67, 0.22);
   --input-border: rgba(60, 60, 67, 0.10);
 
-  /* Accent: colourless graphite (labels, links, prominent buttons).
-     Colour stays only where it means something: money in / out and the
-     category icons. */
-  --accent:        #1C1C1E;
-  --accent-hover:  #000000;
-  --accent-bg:     rgba(120, 120, 128, 0.14);
-  --accent-border: rgba(120, 120, 128, 0.30);
+  /* Accent: Apple's blue, on everything you can act on (links, the chosen
+     tab, prominent buttons). The other system colours mean something: money
+     in / out, people, categories. Text uses the darker, accessible variants;
+     the soft fills behind it use the vivid ones. */
+  --accent:        #0071E3;
+  --accent-hover:  #0077ED;
+  --accent-bg:     rgba(0, 113, 227, 0.10);
+  --accent-border: rgba(0, 113, 227, 0.28);
 
-  --income:  #1E9E4A;  --income-bg:  rgba(52, 199, 89, 0.14);  --income-border:  rgba(52, 199, 89, 0.32);
-  --expense: #FF3B30;  --expense-bg: rgba(255, 59, 48, 0.11);  --expense-border: rgba(255, 59, 48, 0.28);
-  --savings: #007AFF;  --savings-bg: rgba(0, 122, 255, 0.11);  --savings-border: rgba(0, 122, 255, 0.28);
-  --lent:    #D97A00;  --lent-bg:    rgba(255, 149, 0, 0.14);  --lent-border:    rgba(255, 149, 0, 0.32);
-  --borrowed: #AF52DE; --borrowed-bg: rgba(175, 82, 222, 0.12); --borrowed-border: rgba(175, 82, 222, 0.28);
-  --repayment-rec: #0E93AD; --repayment-rec-bg: rgba(48, 176, 199, 0.13); --repayment-rec-border: rgba(48, 176, 199, 0.30);
+  --income:  #248A3D;  --income-bg:  rgba(52, 199, 89, 0.14);  --income-border:  rgba(52, 199, 89, 0.32);
+  --expense: #D70015;  --expense-bg: rgba(255, 59, 48, 0.10);  --expense-border: rgba(255, 59, 48, 0.28);
+  --savings: #0071E3;  --savings-bg: rgba(0, 122, 255, 0.10);  --savings-border: rgba(0, 122, 255, 0.28);
+  --lent:    #B25000;  --lent-bg:    rgba(255, 149, 0, 0.14);  --lent-border:    rgba(255, 149, 0, 0.32);
+  --borrowed: #8944AB; --borrowed-bg: rgba(175, 82, 222, 0.12); --borrowed-border: rgba(175, 82, 222, 0.28);
+  --repayment-rec: #007A8F; --repayment-rec-bg: rgba(48, 176, 199, 0.13); --repayment-rec-border: rgba(48, 176, 199, 0.30);
   --given:   #5856D6;  --given-bg:   rgba(88, 86, 214, 0.12);  --given-border:   rgba(88, 86, 214, 0.28);
-  --person:  #D97A00;  --person-bg:  rgba(255, 149, 0, 0.14);  --person-border:  rgba(255, 149, 0, 0.32);
-  --waste:   #F2620A;  --waste-bg:   rgba(255, 120, 30, 0.13);
-  --external: #AF52DE; --external-bg: rgba(175, 82, 222, 0.12); --external-border: rgba(175, 82, 222, 0.28);
+  --person:  #B25000;  --person-bg:  rgba(255, 149, 0, 0.14);  --person-border:  rgba(255, 149, 0, 0.32);
+  --waste:   #C93400;  --waste-bg:   rgba(255, 120, 30, 0.13);
+  --external: #8944AB; --external-bg: rgba(175, 82, 222, 0.12); --external-border: rgba(175, 82, 222, 0.28);
 
   --shadow-sm: var(--lg-elevation-sm);
   --shadow:    0 8px 22px -6px rgba(0, 0, 0, 0.16);
@@ -133,7 +132,7 @@
   --lg-bg-dense:    rgba(36, 36, 40, 0.82);
 
   --lg-lens-rim-color: rgba(255, 255, 255, 0.20);
-  --lg-spec-top:     inset 0 1.5px 0 0 rgba(255, 255, 255, 0.42);
+  --lg-spec-top:     inset 0 0.5px 0 0 rgba(255, 255, 255, 0.20);
   --lg-spec-bottom:  inset 0 -1px 0 0 rgba(255, 255, 255, 0.10);
   --lg-inner-glow:   inset 0 0 18px 0 rgba(255, 255, 255, 0.08);
   --lg-elevation:    0 14px 36px -4px rgba(0, 0, 0, 0.45);
@@ -147,17 +146,15 @@
   --lg-text-primary:   #F5F5F7;
   --lg-text-secondary: rgba(245, 245, 247, 0.68);
   --lg-text-tertiary:  rgba(245, 245, 247, 0.45);
-  --lg-tint:           #F5F5F7;
-  --lg-tint-accent:    rgba(255, 255, 255, 0.14);
+  --lg-tint:           #409CFF;
+  --lg-tint-accent:    rgba(10, 132, 255, 0.20);
   --lg-pill-active:    rgba(255, 255, 255, 0.16);
   --lg-icon-glow:      none;
   --lg-fallback-bg:    #1C1C1E;
 
   --lg-wall-base: #06070B;
-  --lg-wall-1: rgba(38, 92, 210, 0.38);    /* deep blue */
-  --lg-wall-2: rgba(150, 58, 140, 0.30);   /* plum */
-  --lg-wall-3: rgba(84, 70, 210, 0.30);    /* indigo */
-  --lg-wall-4: rgba(18, 128, 116, 0.26);   /* teal */
+  --lg-wall-1: rgba(38, 92, 210, 0.24);    /* deep blue, top */
+  --lg-wall-3: rgba(84, 70, 210, 0.16);    /* indigo, bottom */
 
   --surface2:  rgba(120, 120, 128, 0.24);
   --surface3:  rgba(120, 120, 128, 0.16);
@@ -171,11 +168,11 @@
   --border-dark:  rgba(255, 255, 255, 0.18);
   --input-border: rgba(255, 255, 255, 0.08);
 
-  /* Accent (dark): near-white */
-  --accent:        #F5F5F7;
-  --accent-hover:  #FFFFFF;
-  --accent-bg:     rgba(255, 255, 255, 0.12);
-  --accent-border: rgba(255, 255, 255, 0.26);
+  /* Accent (dark): system blue, dark variant */
+  --accent:        #0A84FF;
+  --accent-hover:  #409CFF;
+  --accent-bg:     rgba(10, 132, 255, 0.18);
+  --accent-border: rgba(10, 132, 255, 0.38);
 
   --income:  #30D158;  --income-bg:  rgba(48, 209, 88, 0.16);  --income-border:  rgba(48, 209, 88, 0.34);
   --expense: #FF453A;  --expense-bg: rgba(255, 69, 58, 0.16);  --expense-border: rgba(255, 69, 58, 0.34);
@@ -209,10 +206,8 @@ body::before {
   content: '';
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(55vmax 42vmax at 8% 0%,    var(--lg-wall-1), transparent 64%),
-    radial-gradient(50vmax 40vmax at 100% 18%, var(--lg-wall-2), transparent 64%),
-    radial-gradient(60vmax 48vmax at 70% 108%, var(--lg-wall-3), transparent 66%),
-    radial-gradient(48vmax 42vmax at -6% 82%,  var(--lg-wall-4), transparent 66%);
+    radial-gradient(90vmax 46vmax at 30% -6%,  var(--lg-wall-1), transparent 70%),
+    radial-gradient(80vmax 46vmax at 80% 108%, var(--lg-wall-3), transparent 70%);
 }
 
 /* ══ 1. LENS UTILITIES (from the design system; use anywhere) ═══ */
@@ -371,10 +366,10 @@ button:is([style*="background: var(--accent)"], [style*="background: var(--incom
           [style*="background: var(--borrowed)"], [style*="background: var(--external)"],
           [style*="background: var(--repayment-rec)"], [style*="background: var(--given)"]),
 .tour-btn:not(.tour-btn-ghost), .tl-ranges button.on {
-  background-image: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 52%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.08),
-              0 8px 20px -8px rgba(0,0,0,.35) !important;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%) !important;
+  border: 1px solid transparent !important;
+  background-origin: border-box !important;
+  box-shadow: inset 0 0.5px 0 rgba(255,255,255,.45), 0 6px 16px -10px rgba(0,0,0,.35) !important;
   color: #FFFFFF !important;
   font-weight: 650;
 }
@@ -385,16 +380,16 @@ button:is([style*="background: var(--accent)"], [style*="background: var(--incom
           [style*="background: var(--repayment-rec)"], [style*="background: var(--given)"]),
 [data-theme="monoflow"] :is(.tour-btn:not(.tour-btn-ghost), .tl-ranges button.on) {
   background-image: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 52%) !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 8px 22px -10px rgba(0,0,0,.8) !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 0.5px 0 rgba(255,255,255,.32), 0 8px 22px -12px rgba(0,0,0,.8) !important;
 }
 @media (hover: hover) {
   button:is([style*="background: var(--accent)"], [style*="background: var(--income)"], [style*="background: var(--expense)"], [style*="background: var(--savings)"]):not(:disabled):hover { transform: scale(1.03); }
 }
-/* The accent is near-white in dark mode: anything filled with it (and any
-   white text or icon inside it) turns dark so it stays readable */
-[data-theme="monoflow"] :is([style*="background: var(--accent)"]:not(.demo-banner), .tour-btn:not(.tour-btn-ghost), .tl-ranges button.on),
-[data-theme="monoflow"] :is([style*="background: var(--accent)"]:not(.demo-banner), .tour-btn:not(.tour-btn-ghost)) :is([style*="color: rgb(255, 255, 255)"], [style*="color: #fff"], svg) {
+/* The notebook looks have a pale accent in dark mode: anything filled with it
+   (and any white text or icon inside it) turns dark so it stays readable */
+[data-theme="monoflow"][data-unslop] :is([style*="background: var(--accent)"]:not(.demo-banner), .tour-btn:not(.tour-btn-ghost), .tl-ranges button.on),
+[data-theme="monoflow"][data-unslop] :is([style*="background: var(--accent)"]:not(.demo-banner), .tour-btn:not(.tour-btn-ghost)) :is([style*="color: rgb(255, 255, 255)"], [style*="color: #fff"], svg) {
   color: #0A0A0C !important;
 }
 /* Light tinted fills (accent-bg etc.) → tinted glass */
@@ -423,8 +418,8 @@ textarea {
   border-color: transparent !important;
 }
 :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.bare-field):focus {
-  border-color: var(--border-dark) !important;
-  box-shadow: 0 0 0 3px rgba(120, 120, 128, 0.16), inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+  border-color: var(--accent-border) !important;
+  box-shadow: 0 0 0 3px var(--accent-bg) !important;
 }
 input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 
@@ -463,8 +458,8 @@ nav[style*="flex-shrink: 0"] {
   left: 0; right: 0; bottom: 0;
   z-index: 50;
 }
-div:has(> nav[style*="flex-shrink: 0"]) .tab-body,
-div:has(> nav[style*="flex-shrink: 0"]) > div[style*="overflow: auto"]:not(:has(.tab-body)) {
+div:has(> nav[style*="flex-shrink: 0"]) :is(.tab-body, .home-body),
+div:has(> nav[style*="flex-shrink: 0"]) > div[style*="overflow: auto"]:not(:has(.tab-body, .home-body)) {
   padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) !important;
 }
 

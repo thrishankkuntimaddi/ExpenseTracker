@@ -32,8 +32,8 @@ export default function BalanceTimeline({ transactions = [], incomeWithCarry = [
   const shown = point ? point.value : today;
   const change = !point && tl.lastMonth != null ? Math.round((today - tl.lastMonth) * moneyScale()) / moneyScale() : null;
   const up = (change ?? 0) >= 0;
-  // Colourless like the glass: graphite (light) / near-white (dark), fading into a soft fill under the line
-  const line = dark ? '#E5E5EA' : '#3A3A3C';
+  // System blue, fading into a soft fill under the line
+  const line = dark ? '#0A84FF' : '#0071E3';
   const last = tl.points[tl.points.length - 1];
 
   return (
@@ -65,7 +65,7 @@ export default function BalanceTimeline({ transactions = [], incomeWithCarry = [
                   <stop offset="100%" stopColor={line} stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id={`tls-${gid}`} x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor={dark ? '#C4B5FD' : '#818CF8'} />
+                  <stop offset="0%" stopColor={dark ? '#64D2FF' : '#5AC8FA'} />
                   <stop offset="100%" stopColor={line} />
                 </linearGradient>
               </defs>

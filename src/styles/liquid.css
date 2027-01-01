@@ -93,15 +93,7 @@
 }
 .desktop-nav-item, .desktop-profile { border-radius: 12px !important; transition: background-color .25s ease, color .2s ease, transform .35s var(--lg-ease) !important; }
 .desktop-nav-item.on::before { display: none; }          /* the lens marks the page now */
-.desktop-nav-item.on {
-  background: rgba(255, 255, 255, 0.78) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 10px -5px rgba(0, 0, 0, 0.2);
-}
-[data-theme="monoflow"] .desktop-nav-item.on {
-  background: var(--lg-pill-active) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 12px -6px rgba(0, 0, 0, 0.6);
-}
-.desktop-nav-item.on { color: var(--text) !important; }
+.desktop-nav-item.on { color: var(--lg-tint) !important; }
 .desktop-profile.on { background: var(--lg-pill-active) !important; }
 .desktop-brand img { border-radius: 10px; box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.3); }
 .desktop-main .tab-header { border-radius: var(--lg-radius-panel) !important; }
@@ -167,8 +159,6 @@ button[aria-label="Close"],
 /* Timeline ranges: a recessed track with a raised lens on the choice */
 .tl-ranges { border-radius: var(--lg-radius-pill) !important; background: rgba(120, 120, 128, 0.14) !important; }
 .tl-ranges button { border-radius: var(--lg-radius-pill) !important; }
-.tl-line { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .14)); }
-[data-theme="monoflow"] .tl-line { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .5)); }
 
 /* "Paid with" & similar option chips: glass capsules, tinted when on */
 .add-paid-opt { border: var(--lg-lens-rim) !important; background: var(--lg-bg-regular) !important; box-shadow: var(--lg-spec-top); }
@@ -196,7 +186,7 @@ button[aria-label="Close"],
   box-shadow: var(--lg-lens-specular) !important;
   color: var(--text) !important;
 }
-.demo-banner #demo-signup { border-color: transparent !important; background: var(--accent) !important; color: var(--surface-solid) !important; }
+.demo-banner #demo-signup { border-color: transparent !important; background: var(--accent) !important; color: #FFFFFF !important; }
 
 /* Content tiles that are buttons stay rounded rectangles, not capsules */
 .explore-card, .home-tile, .add-kind, .theme-tile { border-radius: 22px !important; }

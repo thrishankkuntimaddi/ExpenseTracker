@@ -6,58 +6,44 @@
      own; it frosts, brightens and saturates whatever is behind it, so
      the same glass reads light over light content and dark over dark —
      light and dark mode differ by the content, not by the material.
-   • Thickness comes from the edge: a bright specular bevel on the
-     top-left and bottom-right, a soft glow just inside the rim, a faint
-     outer line, and (Chromium) the backdrop bending at the rim.
+   • It is ultra thin: a half-pixel hairline, light along the top edge, a
+     faint shadow, and (Chromium with a mouse) the backdrop bending a
+     little at the rim. Colour belongs to the content and to what you can
+     act on (blue), not to the glass.
    • Glass is the floating layer: the dock, page headers, toolbars,
      sheets, toasts. Content scrolls under it (src/app/glassChrome.js).
      Cards in the page are clear lens tiles (no live blur: over the
      static wallpaper a blur is invisible and only costs frames).
 ══════════════════════════════════════════════════════════════════ */
 
-/* ── Optics ─────────────────────────────────────────────────────── */
+/* ── Optics: ultra thin ─────────────────────────────────────────────
+   One hairline, one light catch along the top edge, one soft shadow. No
+   inner glow and no double rim: a thin sheet, and far less to paint. */
 :root, [data-theme="light"] {
-  --lens-tile:  rgba(255, 255, 255, 0.24);    /* cards: nearly clear */
-  --lens-bar:   rgba(255, 255, 255, 0.16);    /* floating bars over moving content */
-  --lens-ctl:   rgba(255, 255, 255, 0.34);    /* buttons, circles */
-  --lens-dense: rgba(255, 255, 255, 0.66);    /* sheets over a dimmed page */
-  --lens-frost: blur(9px) saturate(190%) brightness(1.05);
-  --lens-frost-dense: blur(30px) saturate(180%) brightness(1.06);
-  --lens-hi:    rgba(255, 255, 255, 0.95);    /* top-left light catch */
-  --lens-hi2:   rgba(255, 255, 255, 0.55);    /* bottom-right caustic */
-  --lens-line:  rgba(255, 255, 255, 0.30);    /* the rim itself */
-  --lens-glow:  rgba(255, 255, 255, 0.22);    /* light scattered inside the edge */
-  --lens-out:   rgba(0, 0, 0, 0.05);          /* hairline that separates it from a light backdrop */
-  --lens-drop:  0 10px 28px -12px rgba(0, 0, 0, 0.24);
+  --lens-tile:  rgba(255, 255, 255, 0.62);    /* cards: a thin white sheet */
+  --lens-bar:   rgba(255, 255, 255, 0.56);    /* floating bars over moving content */
+  --lens-ctl:   rgba(255, 255, 255, 0.72);    /* buttons, circles */
+  --lens-dense: rgba(250, 250, 252, 0.95);    /* sheets over a dimmed page */
+  --lens-frost: blur(20px) saturate(180%);
+  --lens-frost-dense: blur(30px) saturate(180%);
+  --lens-hi:    rgba(255, 255, 255, 0.95);    /* light catch, top edge */
+  --lens-out:   rgba(0, 0, 0, 0.07);          /* the hairline */
+  --lens-drop:  0 8px 24px -16px rgba(20, 40, 80, 0.20);
 }
 [data-theme="monoflow"] {
-  --lens-tile:  rgba(255, 255, 255, 0.055);
-  --lens-bar:   rgba(28, 28, 32, 0.22);
+  --lens-tile:  rgba(255, 255, 255, 0.07);
+  --lens-bar:   rgba(28, 28, 32, 0.58);
   --lens-ctl:   rgba(255, 255, 255, 0.10);
-  --lens-dense: rgba(34, 34, 38, 0.66);
-  --lens-frost: blur(9px) saturate(180%) brightness(0.94);
+  --lens-dense: rgba(30, 30, 33, 0.90);
+  --lens-frost: blur(20px) saturate(170%);
   --lens-frost-dense: blur(30px) saturate(170%);
-  --lens-hi:    rgba(255, 255, 255, 0.55);
-  --lens-hi2:   rgba(255, 255, 255, 0.26);
-  --lens-line:  rgba(255, 255, 255, 0.12);
-  --lens-glow:  rgba(255, 255, 255, 0.07);
-  --lens-out:   rgba(0, 0, 0, 0.35);
-  --lens-drop:  0 12px 32px -12px rgba(0, 0, 0, 0.7);
+  --lens-hi:    rgba(255, 255, 255, 0.16);
+  --lens-out:   rgba(255, 255, 255, 0.10);
+  --lens-drop:  0 10px 28px -16px rgba(0, 0, 0, 0.7);
 }
 :root {
-  /* the bevel: light catch on two edges, a rim line, an inner glow */
-  --lens-bevel:
-    inset 1.5px 1.5px 0 -0.5px var(--lens-hi),
-    inset -1.5px -1.5px 0 -0.5px var(--lens-hi2),
-    inset 0 0 0 1px var(--lens-line),
-    inset 0 0 22px 0 var(--lens-glow),
-    0 0 0 0.5px var(--lens-out);
-  --lens-bevel-sm:
-    inset 1px 1px 0 -0.25px var(--lens-hi),
-    inset -1px -1px 0 -0.25px var(--lens-hi2),
-    inset 0 0 0 1px var(--lens-line),
-    inset 0 0 10px 0 var(--lens-glow),
-    0 0 0 0.5px var(--lens-out);
+  --lens-bevel:    inset 0 0.5px 0 0 var(--lens-hi), 0 0 0 0.5px var(--lens-out);
+  --lens-bevel-sm: inset 0 0.5px 0 0 var(--lens-hi), 0 0 0 0.5px var(--lens-out);
 }
 
 /* ── Content tiles: clear lens (cards, panels, the Home card) ───── */
@@ -141,43 +127,49 @@ button:is([style*="background: var(--surface2)"], [style*="background: var(--sur
   border: 1px solid transparent !important;
   box-shadow: var(--lens-bevel-sm), 0 2px 8px -4px rgba(0, 0, 0, 0.18) !important;
 }
-/* Selected = solid white glass with a dark glyph, in both themes
-   (like the active circles in Control Center) */
+/* "+" and primary buttons: blue glass with white on it, in both themes */
 :root:root #phone-bar button.nav-add,
+:root:root :is(button[style*="background: var(--accent)"], .tour-btn:not(.tour-btn-ghost)) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%) border-box, var(--accent) !important;
+  color: #FFFFFF !important;
+  border: 1px solid transparent !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 6px 16px -10px var(--accent) !important;
+}
+:root:root #phone-bar button.nav-add svg { color: #FFFFFF !important; }
+/* The chosen option ("Paid from"): tinted, not filled */
 :root:root .add-paid-opt.on {
-  background: rgba(255, 255, 255, 0.94) !important;
-  color: #0A0A0C !important;
-  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 20px -8px rgba(0, 0, 0, 0.35) !important;
+  background: var(--lg-tint-accent) !important;
+  color: var(--lg-tint) !important;
+  box-shadow: 0 0 0 1px var(--accent-border) !important;
 }
-#phone-bar button.nav-add svg, .add-paid-opt.on svg { color: #0A0A0C !important; }
+/* The chosen range: the raised segment of a segmented control */
+:root:root .tl-ranges button.on {
+  background: #FFFFFF !important;
+  color: #0A0A0C !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 3px 8px -3px rgba(0, 0, 0, 0.16) !important;
+}
+:root:root[data-theme="monoflow"] .tl-ranges button.on { background: rgba(255, 255, 255, 0.20) !important; color: #FFFFFF !important; }
 
-/* Primary and selected buttons (filled with the accent) in light mode: the
-   same bright white glass, never a black slab — the selected planner tab,
-   "Make it a goal", Save, range pills, the tour button. Dark mode already
-   shows them near-white. */
-:root:root:not([data-theme="monoflow"]) :is(button[style*="background: var(--accent)"], .tl-ranges button.on, .tour-btn:not(.tour-btn-ghost)) {
-  background: rgba(255, 255, 255, 0.92) !important;
-  background-image: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,0) 60%) !important;
-  color: #0A0A0C !important;
-  border: 1px solid rgba(255, 255, 255, 0.95) !important;
-  box-shadow: inset 0 1px 0 #fff, inset -1px -1px 0 -0.25px rgba(255, 255, 255, 0.6),
-              0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 6px 16px -8px rgba(0, 0, 0, 0.3) !important;
+/* Small labels read as words, not shouted capitals */
+:root:not([data-unslop]) :is(.section-label, .text-label, .desktop-nav-title, .tl-title, .tl-fig-label, .overview-stat .k,
+    [style*="text-transform: uppercase"]:not(.sheet-head *)) {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 600 !important;
 }
-:root:root:not([data-theme="monoflow"]) :is(button[style*="background: var(--accent)"], .tl-ranges button.on, .tour-btn:not(.tour-btn-ghost)) :is(svg, [style*="color: rgb(255, 255, 255)"], [style*="color: #fff"]) {
-  color: #0A0A0C !important;
-}
+:root:not([data-unslop]) :is(.section-label, .desktop-nav-title, .tl-title) { font-size: 13px !important; }
 
 /* ── Tappable tiles respond like glass: lift on hover, sink on press ──
    (Explore, Home tiles, Add kinds, reminders). The tile rule pins a
    transform for its GPU layer, which used to swallow every press. */
-:root { --lens-hover: rgba(255, 255, 255, 0.42); --lens-press: rgba(255, 255, 255, 0.5); }
+:root { --lens-hover: rgba(255, 255, 255, 0.82); --lens-press: rgba(255, 255, 255, 0.9); }
 [data-theme="monoflow"] { --lens-hover: rgba(255, 255, 255, 0.1); --lens-press: rgba(255, 255, 255, 0.14); }
 :root:root :is(.explore-card, .home-tile, .add-kind, .reminder-tile) {
   position: relative;
   transform: translateZ(0);
   transition: transform .5s cubic-bezier(.3, 1.45, .45, 1), box-shadow .35s ease, background-color .3s ease !important;
   -webkit-tap-highlight-color: transparent;
-  will-change: transform;
 }
 /* a soft light that sweeps across the glass */
 :root:root :is(.explore-card, .reminder-tile)::after {
@@ -189,13 +181,13 @@ button:is([style*="background: var(--surface2)"], [style*="background: var(--sur
 :root:root :is(.explore-icon, .tile-icon) { transition: transform .5s cubic-bezier(.3, 1.45, .45, 1) !important; }
 @media (hover: hover) and (pointer: fine) {
   :root:root :is(.explore-card, .home-tile, .add-kind, .reminder-tile):not(:disabled):hover {
-    transform: translate3d(0, -3px, 0) scale(1.025) !important;
+    transform: translate3d(0, -2px, 0) scale(1.01) !important;
     background: var(--lens-hover) !important;
-    box-shadow: var(--lens-bevel), 0 18px 36px -16px rgba(0, 0, 0, 0.32) !important;
+    box-shadow: var(--lens-bevel), 0 14px 30px -18px rgba(0, 0, 0, 0.28) !important;
     filter: none !important;
   }
   :root:root :is(.explore-card, .reminder-tile):hover::after { opacity: 1; }
-  :root:root :is(.explore-card, .home-tile):hover :is(.explore-icon, .tile-icon) { transform: scale(1.1) rotate(-3deg); }
+  :root:root :is(.explore-card, .home-tile):hover :is(.explore-icon, .tile-icon) { transform: scale(1.05); }
 }
 :root:root :is(.explore-card, .home-tile, .add-kind, .reminder-tile):not(:disabled):active {
   transform: translate3d(0, 0, 0) scale(0.96) !important;
@@ -210,36 +202,27 @@ button:is([style*="background: var(--surface2)"], [style*="background: var(--sur
   :root:root :is(.explore-card, .home-tile, .add-kind, .reminder-tile):is(:hover, :active) { transform: translateZ(0) !important; }
 }
 
-/* Chart bars drawn with the accent (Planner year by year): a soft glass grey
-   with a lit top edge in light mode, not dark slabs */
-:root:root:not([data-theme="monoflow"]) div[title][style*="background: var(--accent)"] {
-  background: linear-gradient(180deg, rgba(120, 120, 128, 0.62), rgba(120, 120, 128, 0.42)) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-
 /* The dock's sliding lens: a brighter pane of the same glass */
 .dock-pill {
-  background: rgba(255, 255, 255, 0.5) !important;
+  background: var(--lg-tint-accent) !important;
   border: none !important;
-  box-shadow: var(--lens-bevel-sm), 0 4px 12px -6px rgba(0, 0, 0, 0.25) !important;
+  box-shadow: none !important;
 }
-[data-theme="monoflow"] .dock-pill { background: rgba(255, 255, 255, 0.14) !important; }
 .desktop-nav-item.on {
-  background: rgba(255, 255, 255, 0.5) !important;
-  box-shadow: var(--lens-bevel-sm) !important;
+  background: var(--lg-tint-accent) !important;
+  box-shadow: none !important;
 }
-[data-theme="monoflow"] .desktop-nav-item.on { background: rgba(255, 255, 255, 0.12) !important; }
 
 /* ── Touch devices: the same look, lighter work ─────────────────── */
 @media (pointer: coarse) {
-  :root { --lens-frost: blur(9px) saturate(180%) brightness(1.05); }
-  [data-theme="monoflow"] { --lens-frost: blur(9px) saturate(170%) brightness(0.94); }
+  :root, [data-theme="light"], [data-theme="monoflow"] { --lens-frost: blur(14px) saturate(180%); }
   [style*="position: fixed"][style*="inset: 0"] > :is([style*="background: var(--surface)"], [style*="background: var(--glass-bg)"], .add-sheet, [role="dialog"]) {
     -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
     backdrop-filter: blur(18px) saturate(170%) !important;
   }
 }
-@media (pointer: coarse) and (max-resolution: 1.5dppx) {
+/* bending the backdrop re-runs an SVG filter on every scrolled frame: mouse only */
+@media (pointer: coarse) {
   html.lg-refract :is(#phone-bar, .tab-header.lg-floating, [style*="position: sticky"][style*="top: 0"], .demo-banner) {
     backdrop-filter: var(--lens-frost) !important;
   }
